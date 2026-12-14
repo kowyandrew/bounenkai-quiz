@@ -152,15 +152,17 @@ let S=null,myAns=null;
 const M=(()=>{
  let ctx=null,out=null,bus=null,duck=null,dly=null,rvb=null,nb=null,cur=null,nx=0,st=0,qf=1,on=store.get('bq.music',true);
  const hz=n=>440*2**((n-69)/12);
- const MAJ9=[0,4,7,11,14],MIN9=[0,3,7,10,14],DOM9=[0,4,7,10,14];
+ const MAJ7=[0,4,7,11],DOM7=[0,4,7,10],MIN7=[0,3,7,10];
+ // 王道進行（IV→V→iii→vi）でキャッチーに。出題中はマイナーで緊張感
  const SONG={
-  lobby:{bpm:118,sw:.14,ch:[[53,MAJ9],[52,MIN9],[50,MIN9],[48,MAJ9]]},
-  q:{bpm:126,sw:0,ch:[[57,[0,3,7,12]],[53,[0,4,7,11]],[50,[0,3,7,10]],[52,[0,4,7,10]]]},
-  rank:{bpm:122,sw:.12,ch:[[50,MIN9],[55,DOM9],[48,MAJ9],[57,MIN9]]},
-  win:{bpm:124,sw:.08,ch:[[48,MAJ9],[53,MAJ9],[55,DOM9],[57,MIN9]]}
+  lobby:{bpm:128,sw:0,ch:[[46,MAJ7],[48,DOM7],[45,MIN7],[50,MIN7]]},
+  q:{bpm:136,sw:0,ch:[[50,[0,3,7]],[46,[0,4,7]],[48,[0,4,7]],[45,[0,4,7]]]},
+  rank:{bpm:124,sw:.1,ch:[[46,MAJ7],[48,DOM7],[45,MIN7],[50,MIN7]]},
+  win:{bpm:132,sw:0,ch:[[46,MAJ7],[48,DOM7],[45,MIN7],[50,MIN7]]}
  };
- const MEL={0:76,3:79,6:81,10:79,12:76,16:74,19:76,22:79,26:76,28:74,32:72,35:74,38:76,42:74,44:72,48:71,51:72,54:74,56:79,60:76};
- const BASS={0:0,3:12,6:0,8:0,10:12,11:0,14:7};
+ const MELD={0:74,2:77,4:81,6:79,8:77,10:74,12:77,14:79,16:76,18:79,20:84,22:82,24:81,26:79,28:76,30:72,32:84,35:81,38:76,40:81,42:79,44:81,46:84,48:86,52:81,54:77,56:74,60:76,62:77};
+ const MK=Object.keys(MELD).map(Number).sort((a,b)=>a-b);
+ const MLEN={};MK.forEach((k,j)=>{MLEN[k]=((MK[j+1]??64)-k)});
  function init(){
   if(ctx){if(ctx.state==='suspended')ctx.resume().catch(()=>{});return}
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -168,19 +170,20 @@ const M=(()=>{
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ctx.destination);
   out=ctx.createGain();out.gain.value=on?.8:0;out.connect(comp);
   duck=ctx.createGain();duck.connect(out);bus=duck;
-  dly=ctx.createDelay(1);dly.delayTime.value=60/118*.75;const fb=ctx.createGain();fb.gain.value=.32;const dw=ctx.createGain();dw.gain.value=.22;const df=ctx.createBiquadFilter();df.type='lowpass';df.frequency.value=2500;dly.connect(df);df.connect(fb);fb.connect(dly);df.connect(dw);dw.connect(out);
+  dly=ctx.createDelay(1);dly.delayTime.value=60/128*.75;const fb=ctx.createGain();fb.gain.value=.32;const dw=ctx.createGain();dw.gain.value=.22;const df=ctx.createBiquadFilter();df.type='lowpass';df.frequency.value=2500;dly.connect(df);df.connect(fb);fb.connect(dly);df.connect(dw);dw.connect(out);
   rvb=ctx.createConvolver();const len=ctx.sampleRate*2.2,ir=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}rvb.buffer=ir;const rw=ctx.createGain();rw.gain.value=.35;rvb.connect(rw);rw.connect(out);
   nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   setInterval(pump,25);
  }
  function v(t,n,dur,o={}){
-  const {type='sawtooth',vol=.05,cut=2000,q=.7,att=.005,det=0,to=bus,send=0,rs=0,sweep=0}=o;
+  const {type='sawtooth',vol=.05,cut=2000,q=.7,att=.005,det=0,to=bus,send=0,rs=0,sweep=0,vib=0}=o;
+  let lfo=null;if(vib){lfo=ctx.createOscillator();lfo.frequency.value=5.5;const lg=ctx.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(14,t+.25);lfo.connect(lg);lfo._g=lg;lfo.start(t);lfo.stop(t+dur+.1)}
   const g=ctx.createGain(),f=ctx.createBiquadFilter();f.type='lowpass';f.Q.value=q;f.frequency.setValueAtTime(cut,t);if(sweep)f.frequency.exponentialRampToValueAtTime(Math.max(80,cut*sweep),t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(dur,att+.02));
   f.connect(g);g.connect(to);
   if(send){const s=ctx.createGain();s.gain.value=send;g.connect(s);s.connect(dly)}
   if(rs){const s=ctx.createGain();s.gain.value=rs;g.connect(s);s.connect(rvb)}
-  (det?[-det,det]:[0]).forEach(dt=>{const os=ctx.createOscillator();os.type=type;os.frequency.value=hz(n);os.detune.value=dt;os.connect(f);os.start(t);os.stop(t+dur+.1)});
+  (det?[-det,det]:[0]).forEach(dt=>{const os=ctx.createOscillator();os.type=type;os.frequency.value=hz(n);os.detune.value=dt;if(lfo)lfo._g.connect(os.detune);os.connect(f);os.start(t);os.stop(t+dur+.1)});
  }
  function noise(t,dur,vol,ftype,fq,o={}){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nb;f.type=ftype;f.frequency.setValueAtTime(fq,t);if(o.to2)f.frequency.exponentialRampToValueAtTime(o.to2,t+dur);f.Q.value=o.q||.8;g.gain.setValueAtTime(o.rise?.0001:vol,t);if(o.rise)g.gain.exponentialRampToValueAtTime(vol,t+dur);else g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(out);if(o.rs){const r=ctx.createGain();r.gain.value=o.rs;g.connect(r);r.connect(rvb)}s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
  function kick(t,vol=.9){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g);g.connect(out);o.start(t);o.stop(t+.35);duck.gain.cancelScheduledValues(t);duck.gain.setValueAtTime(.3,t);duck.gain.linearRampToValueAtTime(1,t+.22)}
@@ -191,23 +194,32 @@ const M=(()=>{
   const S=SONG[name],[root,iv]=S.ch[(i>>4)%4],k=i%16;
   if(name==='q'){
    const p=1-qf,hot=qf<.25;
-   if(k%4===0)kick(t,.8);
-   hat(t,k%4===2?.07:.025);
+   if(k%4===0)kick(t,.9);
+   if(k===4||k===12)clap(t,.22);
+   hat(t,k%4===2?.08:.03,k%4===2);
    if(k%4===0)v(t,k%8===0?100:95,.04,{type:'sine',vol:hot?.16:.1,to:out,cut:12000});
-   if(k%2===0)v(t,root-24+(k%4?12:0),sd*1.7,{type:'sawtooth',vol:.07,cut:300+1400*p,q:4});
-   v(t,root+12+iv[k%iv.length]+(k>=8?12:0),sd*.9,{type:'square',vol:.022,cut:900+3200*p,q:3,send:.25});
-   if(k===0)iv.forEach(x=>v(t,root+x,sd*16,{vol:.012,cut:700,att:.3,det:9,rs:.3}));
-   if(hot){if(k%2===1)clap(t,.08+.12*(1-qf/.25));if(k===0)noise(t,sd*16,.06,'bandpass',800,{to2:6000,rise:true})}
+   v(t,root-12+(k%2?12:0),sd*.9,{type:'sawtooth',vol:.075,cut:350+1500*p,q:5});
+   if(k===0||k===3||k===6||k===10||k===12)iv.forEach(x=>v(t,root+12+x,sd*.8,{type:'sawtooth',vol:.022,cut:1800+2500*p,det:6,rs:.2}));
+   if(k%2===0)v(t,root+24+iv[(k/2)%iv.length]+(k>=8?12:0),sd*.7,{type:'square',vol:.02,cut:2500+3000*p,send:.3});
+   if(hot){if(k%2===1)clap(t,.08+.14*(1-qf/.25));if(k===0)noise(t,sd*16,.07,'bandpass',800,{to2:7000,rise:true})}
    return;
   }
-  if(k%4===0)kick(t,.85);
-  if(k===4||k===12)clap(t);
-  if(k%4===2)hat(t,.06,true);else if(k%2===0)hat(t,.025);
-  if(BASS[k]!=null)v(t,root-12+BASS[k],sd*1.4,{type:'square',vol:.075,cut:520,q:2});
-  if(k===0)iv.forEach(x=>v(t,root+12+x,sd*16,{vol:.016,cut:1600,att:.06,det:10,rs:.35}));
-  if(k===6||k===10)iv.slice(1).forEach(x=>v(t,root+12+x,sd*1.1,{type:'triangle',vol:.03,cut:3000,send:.2}));
-  if(name==='lobby'&&MEL[i]){v(t,MEL[i],sd*2.2,{type:'triangle',vol:.07,cut:4000,send:.45});v(t,MEL[i]+12,sd*1,{type:'sine',vol:.025,send:.45})}
-  if(name==='win')v(t,root+24+iv[(k*3)%iv.length],sd*.8,{type:'triangle',vol:.035,cut:5000,send:.35});
+  if(k%4===0)kick(t,.9);
+  if(k===4||k===12)clap(t,.32);
+  if(k%4===2)hat(t,.07,true);else hat(t,.022);
+  // ベース：裏打ちのオクターブ
+  if(k%2===0)v(t,root-12+(k%4===2?12:0),sd*1.2,{type:'sawtooth',vol:.08,cut:700,q:3});
+  // パッド（キックに合わせてうねる）
+  if(k===0)iv.forEach(x=>v(t,root+12+x,sd*16,{vol:.017,cut:1800,att:.05,det:12,rs:.35}));
+  // ブラス風のキメ
+  if((k===14&&(i>>4)%4===3)||(name==='rank'&&(k===6||k===14)))[0,4,7].forEach(x=>v(t,root+24+x,sd*1.6,{vol:.03,cut:3500,det:8,rs:.3}));
+  if(name==='lobby'||name==='win'){
+   const n=MELD[i];
+   if(n!=null){const up=name==='win'?12:0,d=sd*MLEN[i]*.92;
+    v(t,n+up,d,{type:'square',vol:.05,cut:3200,att:.01,det:7,send:.35,rs:.25,vib:1});
+    v(t,n+up-12,d,{type:'sawtooth',vol:.025,cut:1800,att:.01})}
+  }
+  if(name==='rank')v(t,root+24+iv[(k*3)%iv.length],sd*.7,{type:'triangle',vol:.04,cut:5000,send:.35});
  }
  function pump(){
   if(!ctx||!cur)return;const S=SONG[cur],sd=60/(cur==='q'?126+50*(1-qf):S.bpm)/4;
@@ -236,29 +248,50 @@ const M=(()=>{
 const mus=$('#mus');
 const musUI=()=>{mus.hidden=role!=='host';mus.textContent=M.on?'音楽：オン':'音楽：オフ'};
 mus.addEventListener('click',()=>{M.toggle();musUI()});
-// キャラクター（色・目・口・小物の4つを数字1けたずつで持つ。例 "0120"）
-const AVN=[6,4,4,6],AVL=['色','目','口','小物'];
-const AVCOL=['#ffd7b5','#f2b48a','#c98b5e','#ffe14d','#9be0ff','#ffb3d1'];
-const avParse=c=>{const s=String(c||'');return AVN.map((n,i)=>{const d=parseInt(s[i],10);return Number.isInteger(d)?d%n:0})};
+// キャラクター（色・形・目・口・小物の5つを1文字ずつで持つ。例 "06a3b"）
+const AVN=[8,7,8,7,12],AVL=['色','形','目','口','小物'];
+const AVCOL=['#ffd7b5','#f2b48a','#c98b5e','#ffe14d','#9be0ff','#ffb3d1','#b8f28c','#c9a7ff'];
+const avParse=c=>{const s=String(c||'');return AVN.map((n,i)=>{const d=parseInt(s[i]||'0',36);return Number.isInteger(d)?d%n:0})};
 function avatar(code,size=40){
- const [c,e,m,h]=avParse(code),K='#22090f',R='#7a1626';
+ const [c,sh,e,m,h]=avParse(code),K='#22090f',R='#7a1626',F=AVCOL[c],S=`fill="${F}" stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
+ const head=[`<circle cx="50" cy="56" r="36" ${S}/>`,
+  `<path d="M50 18Q60 18 82 68Q90 90 68 90H32Q10 90 18 68Q40 18 50 18Z" ${S}/><rect x="34" y="76" width="32" height="14" fill="#1f3b2a"/>`,
+  `<rect x="15" y="22" width="70" height="68" rx="14" ${S}/>`,
+  `<path d="M20 40L24 8L46 24ZM80 40L76 8L54 24Z" ${S}/><path d="M25 32L27 16L38 25ZM75 32L73 16L62 25Z" fill="#ff9fb0"/><circle cx="50" cy="56" r="36" ${S}/>`,
+  `<circle cx="23" cy="28" r="12" ${S}/><circle cx="77" cy="28" r="12" ${S}/><circle cx="50" cy="56" r="36" ${S}/>`,
+  `<path d="M14 58Q14 20 50 20Q86 20 86 58V92L74 84L62 92L50 84L38 92L26 84L14 92Z" ${S}/>`,
+  `<ellipse cx="50" cy="55" rx="31" ry="38" ${S}/>`][sh];
  const eyes=[`<circle cx="37" cy="52" r="4.5" fill="${K}"/><circle cx="63" cy="52" r="4.5" fill="${K}"/>`,
   `<path d="M31 55Q37 46 43 55M57 55Q63 46 69 55" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   `<circle cx="37" cy="51" r="7.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="63" cy="51" r="7.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="38" cy="52" r="4" fill="${K}"/><circle cx="64" cy="52" r="4" fill="${K}"/><circle cx="39.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="65.5" cy="50.5" r="1.4" fill="#fff"/>`,
-  `<path d="M31 53H43M57 53H69" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`][e];
+  `<path d="M31 53H43M57 53H69" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,
+  `<path d="M37 44L39.4 49.6L45.5 50L40.8 53.8L42.3 59.8L37 56.5L31.7 59.8L33.2 53.8L28.5 50L34.6 49.6ZM63 44L65.4 49.6L71.5 50L66.8 53.8L68.3 59.8L63 56.5L57.7 59.8L59.2 53.8L54.5 50L60.6 49.6Z" fill="#ffd23f" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`,
+  `<path d="M32 47L42 57M42 47L32 57M58 47L68 57M68 47L58 57" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,
+  `<path d="M37 58C30 52 30 46 34 45C36 44.5 37 46 37 47C37 46 38 44.5 40 45C44 46 44 52 37 58ZM63 58C56 52 56 46 60 45C62 44.5 63 46 63 47C63 46 64 44.5 66 45C70 46 70 52 63 58Z" fill="#e2462c" stroke="${K}" stroke-width="2"/>`,
+  `<path d="M29 52H45M55 52H71" stroke="${K}" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="55" r="3.5" fill="${K}"/><circle cx="68" cy="55" r="3.5" fill="${K}"/>`][e];
  const mouth=[`<path d="M40 66Q50 76 60 66" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   `<path d="M39 64Q50 84 61 64Z" fill="${R}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`,
   `<path d="M40 66Q45 73 50 66Q55 73 60 66" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
-  `<circle cx="50" cy="69" r="5" fill="${R}" stroke="${K}" stroke-width="2.5"/>`][m];
+  `<circle cx="50" cy="69" r="5" fill="${R}" stroke="${K}" stroke-width="2.5"/>`,
+  `<path d="M51 68Q58 80 62 70Z" fill="#ff7b8a" stroke="${K}" stroke-width="2"/><path d="M38 66Q50 74 62 66" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  `<rect x="37" y="63" width="26" height="11" rx="5" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M37 68.5H63M43.5 63V74M50 63V74M56.5 63V74" stroke="${K}" stroke-width="1.5"/>`,
+  `<path d="M50 63C44 60 36 61 32 67C38 64 44 66 50 66C56 66 62 64 68 67C64 61 56 60 50 63Z" fill="${K}"/><path d="M45 72Q50 75 55 72" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`][m];
  const hat=['',
   `<path d="M16 33Q44 -2 84 16L82 34Z" fill="#e2462c" stroke="${K}" stroke-width="2.5"/><rect x="13" y="28" width="74" height="11" rx="5.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="86" cy="16" r="7" fill="#fff" stroke="${K}" stroke-width="2.5"/>`,
   `<rect x="14" y="31" width="72" height="9" rx="2" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="50" cy="35.5" r="4" fill="#e2462c"/><path d="M85 34L97 27L95 41Z" fill="#fff" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`,
   `<circle cx="37" cy="52" r="11" fill="rgba(255,255,255,.25)" stroke="${K}" stroke-width="3.5"/><circle cx="63" cy="52" r="11" fill="rgba(255,255,255,.25)" stroke="${K}" stroke-width="3.5"/><path d="M48 52H52M26 50L16 46M74 50L84 46" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/>`,
   `<path d="M70 24L56 13V35ZM70 24L84 13V35Z" fill="#ff5fa2" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="70" cy="24" r="5" fill="#ff5fa2" stroke="${K}" stroke-width="2.5"/>`,
-  `<path d="M28 27L32 8L42 19L50 3L58 19L68 8L72 27Z" fill="#ffd23f" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="16" r="3" fill="#e2462c"/>`][h];
- return `<svg class="av" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="36" fill="${AVCOL[c]}" stroke="${K}" stroke-width="3"/><ellipse cx="29" cy="64" rx="5.5" ry="3.5" fill="#ff7b8a" opacity=".55"/><ellipse cx="71" cy="64" rx="5.5" ry="3.5" fill="#ff7b8a" opacity=".55"/>${eyes}${mouth}${hat}</svg>`;
+  `<path d="M28 27L32 8L42 19L50 3L58 19L68 8L72 27Z" fill="#ffd23f" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="16" r="3" fill="#e2462c"/>`,
+  `<path d="M16 38Q16 6 50 6Q84 6 84 38Z" fill="#ffd23f" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><rect x="10" y="34" width="80" height="8" rx="4" fill="#ffd23f" stroke="${K}" stroke-width="2.5"/><path d="M46 14H54V20H60V28H54V34H46V28H40V20H46Z" fill="#0f8573"/>`,
+  `<path d="M24 46H46L44 58Q36 62 28 58ZM54 46H76L72 58Q64 62 56 58Z" fill="${K}"/><path d="M46 48H54M24 47L15 44M76 47L85 44" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/><path d="M28 49L33 49" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+  `<g fill="#3a2418" stroke="${K}" stroke-width="2"><circle cx="24" cy="30" r="13"/><circle cx="40" cy="18" r="14"/><circle cx="60" cy="18" r="14"/><circle cx="76" cy="30" r="13"/><circle cx="50" cy="12" r="12"/></g>`,
+  `<path d="M38 26Q50 30 62 26L58 18H42Z" fill="#22090f"/><path d="M44 18Q50 0 60 8Q52 8 52 18Z" fill="#22090f"/>`,
+  `<path d="M30 30L26 6L40 24ZM70 30L74 6L60 24Z" fill="#ffd23f" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`,
+  `<path d="M38 24L30 6M62 24L70 6" stroke="${K}" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="6" r="5" fill="#e2462c" stroke="${K}" stroke-width="2"/><circle cx="70" cy="6" r="5" fill="#2f4bd8" stroke="${K}" stroke-width="2"/>`][h];
+ const cheek=e===5||e===6?'':`<ellipse cx="29" cy="64" rx="5.5" ry="3.5" fill="#ff7b8a" opacity=".55"/><ellipse cx="71" cy="64" rx="5.5" ry="3.5" fill="#ff7b8a" opacity=".55"/>`;
+ return `<svg class="av" width="${size}" height="${size}" viewBox="0 -2 100 102" aria-hidden="true">${h===8?hat:''}${head}${cheek}${eyes}${mouth}${h===8?'':hat}</svg>`;
 }
-let av=store.get('bq.av',null);if(typeof av!=='string')av=AVN.map(n=>Math.floor(Math.random()*n)).join('');
+let av=store.get('bq.av2',null);if(typeof av!=='string')av=AVN.map(n=>Math.floor(Math.random()*n).toString(36)).join('');
 let prevRank=new Map(),TM=[];
 const tm=(f,ms)=>TM.push(setTimeout(f,ms));
 const clearTM=()=>{TM.forEach(clearTimeout);TM=[]};
@@ -298,7 +331,7 @@ let lastTick=99;
 
 const now=()=>Date.now()+offset; // サーバー時刻
 const ranked=()=>[...P.values()].sort((x,y)=>y.score-x.score);
-const present=()=>Object.entries(PL).filter(([k,p])=>k!==uid&&p&&p.on===true&&typeof p.nick==='string'&&p.nick).map(([k,p])=>({key:k,nick:p.nick.slice(0,12),av:String(p.av||'').slice(0,4)}));
+const present=()=>Object.entries(PL).filter(([k,p])=>k!==uid&&p&&p.on===true&&typeof p.nick==='string'&&p.nick).map(([k,p])=>({key:k,nick:p.nick.slice(0,12),av:String(p.av||'').slice(0,5)}));
 function dist(){const d=[0,0,0,0];A.forEach(v=>{if(d[v.c]!=null)d[v.c]++});return d}
 function leftSec(){return Math.max(0,G.lim-(now()-G.t0)/1000)}
 const cfgOK=()=>!!(FB.apiKey&&FB.databaseURL&&typeof firebase!=='undefined');
@@ -320,7 +353,7 @@ function syncPlayers(){
  for(const [key,p] of Object.entries(PL)){
   if(key===uid||!p||typeof p.nick!=='string'||!p.nick)continue;
   const n=p.nick.slice(0,12),o=P.get(key);
-  const pav=String(p.av||'').slice(0,4);if(o){o.nick=n;o.av=pav}else if(p.on===true)P.set(key,{key,nick:n,av:pav,score:0,gain:0,ok:null});else continue;
+  const pav=String(p.av||'').slice(0,5);if(o){o.nick=n;o.av=pav}else if(p.on===true)P.set(key,{key,nick:n,av:pav,score:0,gain:0,ok:null});else continue;
   const a=p.a;
   if(G.ph==='q'&&a&&a.q===G.qi&&a.e===G.ep&&[0,1,2,3].includes(a.c)&&!A.has(key)){const at=Number(a.at)||now();A.set(key,{c:a.c,ms:Math.min(G.lim*1000,Math.max(0,at-G.t0))})}
  }
@@ -449,7 +482,7 @@ app.addEventListener('submit',e=>{
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const act=b.dataset.act,i=Number(b.dataset.i);
- if(act==='av'||act==='avr'){const p=avParse(av);if(act==='av')p[i]=(p[i]+1)%AVN[i];else AVN.forEach((n,k)=>p[k]=Math.floor(Math.random()*n));av=p.join('');store.set('bq.av',av);const el=$('#avp');if(el)el.innerHTML=avatar(av,104);return}
+ if(act==='av'||act==='avr'){const p=avParse(av);if(act==='av')p[i]=(p[i]+1)%AVN[i];else AVN.forEach((n,k)=>p[k]=Math.floor(Math.random()*n));av=p.map(x=>x.toString(36)).join('');store.set('bq.av2',av);const el=$('#avp');if(el)el.innerHTML=avatar(av,104);return}
  if(act==='host'||(act==='edit'&&role==='home')){if(hostOK){go(act);return}pendingAct=act;claim(($('#pin')?.value||'').trim(),act);return}
  else if(act==='next')next();
  else if(act==='home'){if(role==='host'){clearTM();role='home';M.stop();musUI()}else{role='home';if(db&&uid){const ref=db.ref(R+'/players/'+uid);ref.onDisconnect().cancel();ref.remove().catch(()=>{})}}render()}
