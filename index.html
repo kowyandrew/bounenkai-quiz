@@ -89,19 +89,24 @@ p{margin:0 0 12px}
 .podium div{transition:height 1s cubic-bezier(.2,1.25,.4,1),padding .3s,opacity .2s;overflow:hidden}
 .podium .hid{height:0!important;padding:0;opacity:0}
 .podium .show>*{animation:dropin .55s .75s both}@keyframes dropin{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:
- radial-gradient(circle at 15% 20%,rgba(255,210,63,.22) 0 14%,transparent 15%),
- radial-gradient(circle at 85% 75%,rgba(255,255,255,.12) 0 18%,transparent 19%),var(--bg)}
-.bg::before{content:'';position:absolute;inset:-50%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 28px,transparent 28px 56px);animation:slide 18s linear infinite}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
+.bg::before{content:'';position:absolute;inset:-50%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 28px,transparent 28px 56px);animation:slide 4s linear infinite}
+.bg::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(255,210,63,.35),transparent 60%);animation:beat .469s ease-out infinite}
 @keyframes slide{to{transform:translate(79px,79px)}}
-.bg b{position:absolute;bottom:-80px;display:block;animation:rise linear infinite;will-change:transform}
+@keyframes beat{0%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1)}}
+.bg .ray{position:absolute;left:50%;top:55%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,255,255,.07) 0 10deg,transparent 10deg 20deg);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bg b{position:absolute;bottom:-90px;display:block;animation:rise linear infinite;will-change:transform}
+.bg b i{display:block;animation:sway 1.1s ease-in-out infinite alternate}
+.bg b em{display:block;animation:twirl 1.6s linear infinite}
 .bg svg{display:block}
-@keyframes rise{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(calc(-100vh - 160px)) rotate(var(--r))}}
-.bg b i{display:block;animation:bob 2.4s ease-in-out infinite alternate}
-@keyframes bob{from{transform:scale(.85)}to{transform:scale(1.12)}}
+@keyframes rise{0%{transform:translateY(0)}100%{transform:translateY(calc(-100vh - 180px))}}
+@keyframes sway{from{transform:translateX(-28px) scale(.8)}to{transform:translateX(28px) scale(1.25)}}
+@keyframes twirl{to{transform:rotate(var(--r))}}
 body[data-ph=q] .bg b{animation-duration:var(--fast)!important}
+body[data-ph=q] .bg .ray{animation-duration:6s}
 body{background:transparent}
-@media(prefers-reduced-motion:reduce){.bg::before,.bg b,.bg b i{animation:none}.bg b{display:none}}
+@media(prefers-reduced-motion:reduce){.bg::before,.bg::after,.bg .ray,.bg b,.bg b i,.bg b em{animation:none}.bg b{display:none}}
 #rest{transition:opacity .6s}
 .qimg{display:block;max-width:100%;max-height:32vh;margin:0 auto 12px;border-radius:16px;background:#fff;object-fit:contain}
 .qimg.sm{max-height:26vh}
@@ -131,12 +136,12 @@ body{background:transparent}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 {const bg=document.createElement('div');bg.className='bg';bg.setAttribute('aria-hidden','true');
- const C=['#ffd23f','#ffffff','#e2462c','#2f4bd8','#0f8573','#ff8fb8','#9be0ff'];
- const SH=[c=>`<circle cx="20" cy="20" r="17" fill="${c}"/>`,c=>`<path d="M20 3L37 35H3Z" fill="${c}" stroke-linejoin="round"/>`,c=>`<rect x="4" y="4" width="32" height="32" rx="8" fill="${c}"/>`,
+ const C=['#ffd23f','#ffffff','#e2462c','#2f4bd8','#0f8573','#ff8fb8','#9be0ff','#b8f28c'];
+ const SH=[c=>`<circle cx="20" cy="20" r="17" fill="${c}"/>`,c=>`<path d="M20 3L37 35H3Z" fill="${c}"/>`,c=>`<rect x="4" y="4" width="32" height="32" rx="8" fill="${c}"/>`,
   c=>`<path d="M20 2L25 14L38 15L28 24L31 37L20 30L9 37L12 24L2 15L15 14Z" fill="${c}"/>`,c=>`<path d="M20 36C6 26 2 18 6 11C9 6 16 6 20 12C24 6 31 6 34 11C38 18 34 26 20 36Z" fill="${c}"/>`,
-  c=>`<circle cx="20" cy="20" r="15" fill="none" stroke="${c}" stroke-width="6"/>`,c=>`<path d="M6 20Q13 6 20 20T34 20" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`];
- let h='';for(let k=0;k<22;k++){const sz=22+Math.random()*44,d=14+Math.random()*16,c=C[k%C.length];
-  h+=`<b style="left:${Math.random()*100}%;animation-duration:${d}s;animation-delay:${-Math.random()*d}s;--r:${(Math.random()<.5?-1:1)*(180+Math.random()*360)}deg;--fast:${(d/2.2).toFixed(1)}s;opacity:${.35+Math.random()*.4}"><i style="animation-delay:${-Math.random()*2.4}s"><svg width="${sz}" height="${sz}" viewBox="0 0 40 40">${SH[k%SH.length](c)}</svg></i></b>`}
+  c=>`<circle cx="20" cy="20" r="14" fill="none" stroke="${c}" stroke-width="6"/>`,c=>`<path d="M5 20Q12.5 6 20 20T35 20" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`,c=>`<path d="M17 4H23V17H36V23H23V36H17V23H4V17H17Z" fill="${c}"/>`];
+ let h='<div class="ray"></div>';for(let k=0;k<40;k++){const sz=20+Math.random()*56,d=5+Math.random()*7,c=C[k%C.length];
+  h+=`<b style="left:${Math.random()*100}%;animation-duration:${d.toFixed(1)}s;animation-delay:${(-Math.random()*d).toFixed(1)}s;--fast:${(d/2).toFixed(1)}s;opacity:${(.45+Math.random()*.45).toFixed(2)}"><i style="animation-delay:${(-Math.random()*1.1).toFixed(2)}s;animation-duration:${(.6+Math.random()*.9).toFixed(2)}s"><em style="--r:${Math.random()<.5?-360:360}deg;animation-duration:${(.8+Math.random()*1.6).toFixed(2)}s"><svg width="${sz.toFixed(0)}" height="${sz.toFixed(0)}" viewBox="0 0 40 40">${SH[k%SH.length](c)}</svg></em></i></b>`}
  bg.innerHTML=h;document.body.prepend(bg);}
 {
 // ▼ Firebase の設定（Firebaseコンソール →「プロジェクトの設定」→「マイアプリ」の firebaseConfig をそのまま貼る）
