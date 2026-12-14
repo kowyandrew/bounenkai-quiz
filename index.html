@@ -281,8 +281,8 @@ const mus=$('#mus');
 const musUI=()=>{mus.hidden=role!=='host';mus.textContent=M.on?'音楽：オン':'音楽：オフ'};
 mus.addEventListener('click',()=>{M.toggle();musUI()});
 // キャラクター（色・形・目・口・小物の5つを1文字ずつで持つ。例 "06a3b"）
-const AVN=[8,7,8,7,12],AVL=['色','形','目','口','小物'];
-const AVCOL=['#ffd7b5','#f2b48a','#c98b5e','#ffe14d','#9be0ff','#ffb3d1','#b8f28c','#c9a7ff'];
+const AVN=[12,15,8,7,12],AVL=['色','形','目','口','小物'];
+const AVCOL=['#ffd7b5','#f2b48a','#c98b5e','#ffe14d','#9be0ff','#ffb3d1','#b8f28c','#c9a7ff','#fff4e0','#d8f5e6','#e3dcff','#ffd9cc'];
 const avParse=c=>{const s=String(c||'');return AVN.map((n,i)=>{const d=parseInt(s[i]||'0',36);return Number.isInteger(d)?d%n:0})};
 function avatar(code,size=40){
  const [c,sh,e,m,h]=avParse(code),K='#22090f',R='#7a1626',F=AVCOL[c],S=`fill="${F}" stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
@@ -292,7 +292,15 @@ function avatar(code,size=40){
   `<path d="M20 40L24 8L46 24ZM80 40L76 8L54 24Z" ${S}/><path d="M25 32L27 16L38 25ZM75 32L73 16L62 25Z" fill="#ff9fb0"/><circle cx="50" cy="56" r="36" ${S}/>`,
   `<circle cx="23" cy="28" r="12" ${S}/><circle cx="77" cy="28" r="12" ${S}/><circle cx="50" cy="56" r="36" ${S}/>`,
   `<path d="M14 58Q14 20 50 20Q86 20 86 58V92L74 84L62 92L50 84L38 92L26 84L14 92Z" ${S}/>`,
-  `<ellipse cx="50" cy="55" rx="31" ry="38" ${S}/>`][sh];
+  `<ellipse cx="50" cy="55" rx="31" ry="38" ${S}/>`,
+  `<ellipse cx="36" cy="20" rx="8" ry="20" ${S}/><ellipse cx="64" cy="20" rx="8" ry="20" ${S}/><ellipse cx="36" cy="22" rx="3.5" ry="13" fill="#ff9fb0"/><ellipse cx="64" cy="22" rx="3.5" ry="13" fill="#ff9fb0"/><circle cx="50" cy="58" r="34" ${S}/>`,
+  `<circle cx="25" cy="30" r="9" ${S}/><circle cx="75" cy="30" r="9" ${S}/><ellipse cx="50" cy="58" rx="39" ry="33" ${S}/><ellipse cx="50" cy="70" rx="17" ry="11" fill="#fff" opacity=".8"/>`,
+  `<circle cx="24" cy="27" r="11" fill="${K}"/><circle cx="76" cy="27" r="11" fill="${K}"/><circle cx="50" cy="56" r="36" ${S}/>`,
+  `<ellipse cx="50" cy="55" rx="37" ry="39" fill="#2b3a55" stroke="${K}" stroke-width="3"/><ellipse cx="50" cy="60" rx="28" ry="26" fill="${F}"/><path d="M14 64Q4 70 8 80Q16 76 18 70Z M86 64Q96 70 92 80Q84 76 82 70Z" fill="#2b3a55" stroke="${K}" stroke-width="2.5"/>`,
+  `<circle cx="50" cy="56" r="35" ${S}/><ellipse cx="17" cy="52" rx="10" ry="21" transform="rotate(14 17 52)" fill="${F}" stroke="${K}" stroke-width="3" style="filter:brightness(.82)"/><ellipse cx="83" cy="52" rx="10" ry="21" transform="rotate(-14 83 52)" fill="${F}" stroke="${K}" stroke-width="3" style="filter:brightness(.82)"/><ellipse cx="50" cy="63" rx="5" ry="3.5" fill="${K}"/>`,
+  `<circle cx="50" cy="58" r="34" ${S}/><path d="M44 25Q42 12 50 14Q46 18 50 24Q52 10 60 15Q53 18 55 25" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
+  `<path d="M44 12L54 9Q82 38 76 74Q70 94 48 93Q24 90 21 68Q20 44 44 12Z" fill="#ffe14d" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M44 12L46 4H54L54 9" fill="#6b4a2b" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 40Q72 60 64 82" stroke="#c9a52a" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  `<rect x="66" y="14" width="10" height="20" fill="#8a5a3c" stroke="${K}" stroke-width="2.5"/><rect x="19" y="40" width="62" height="52" rx="4" ${S}/><path d="M8 46L50 12L92 46Z" fill="#e2462c" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><rect x="43" y="76" width="14" height="16" rx="2" fill="#8a5a3c" stroke="${K}" stroke-width="2.5"/>`][sh];
  const eyes=[`<circle cx="37" cy="52" r="4.5" fill="${K}"/><circle cx="63" cy="52" r="4.5" fill="${K}"/>`,
   `<path d="M31 55Q37 46 43 55M57 55Q63 46 69 55" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   `<circle cx="37" cy="51" r="7.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="63" cy="51" r="7.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="38" cy="52" r="4" fill="${K}"/><circle cx="64" cy="52" r="4" fill="${K}"/><circle cx="39.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="65.5" cy="50.5" r="1.4" fill="#fff"/>`,
