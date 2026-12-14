@@ -106,7 +106,6 @@ p{margin:0 0 12px}
 body[data-ph=q] .bg b{animation-duration:var(--fast)!important}
 body[data-ph=q] .bg .ray{animation-duration:6s}
 body{background:transparent}
-@media(prefers-reduced-motion:reduce){.bg::before,.bg::after,.bg .ray,.bg b,.bg b i,.bg b em{animation:none}.bg b{display:none}}
 .wipe{position:fixed;inset:-20vh -30vw;z-index:8;pointer-events:none;display:grid;grid-template-rows:repeat(6,1fr);transform:skewY(-8deg)}
 .wipe i{transform:translateX(-110%);animation:wipe 1.25s cubic-bezier(.8,0,.2,1) forwards;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
 .wipe i:nth-child(1){background:var(--a)}.wipe i:nth-child(2){background:#ffd23f;animation-delay:.04s}.wipe i:nth-child(3){background:var(--b);animation-delay:.08s}.wipe i:nth-child(4){background:var(--c);animation-delay:.12s}.wipe i:nth-child(5){background:var(--d);animation-delay:.16s}.wipe i:nth-child(6){background:#ff5fa2;animation-delay:.2s}
@@ -128,7 +127,6 @@ body{background:transparent}
 .ans.bump b{animation:bump .35s ease-out}@keyframes bump{40%{transform:scale(1.5)}}
 .abar{height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden;margin:-4px 0 14px}
 .abar i{display:block;height:100%;background:var(--gold);transition:width .3s}
-@media(prefers-reduced-motion:reduce){.wipe,.tcard,.flash{display:none}#app.enter,#app.enter2,.ans.bump b{animation:none}}
 #rest{transition:opacity .6s}
 .qimg{display:block;max-width:100%;max-height:32vh;margin:0 auto 12px;border-radius:16px;background:#fff;object-fit:contain}
 .qimg.sm{max-height:26vh}
@@ -137,7 +135,6 @@ body{background:transparent}
 .filebtn:focus-within{outline:3px solid var(--gold);outline-offset:2px}#rest.wait{opacity:0;pointer-events:none}
 .cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.cf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-@media(prefers-reduced-motion:reduce){.rank.anim div{transition:none}.podium .show>*{animation:none}.cf{display:none}}
 .av{flex:none;vertical-align:middle}
 .chips span{display:inline-flex;align-items:center;gap:6px}
 .rank span{display:flex;align-items:center;gap:10px}
@@ -146,7 +143,7 @@ body{background:transparent}
 .avc{display:flex;flex-wrap:wrap;gap:8px}
 .avc button{padding:8px 14px;min-height:40px;background:var(--line);color:var(--cink)}
 .who{display:inline-flex;align-items:center;gap:8px}
-@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}}
+.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -358,7 +355,7 @@ function avatar(code,size=40){
 let av=store.get('bq.av2',null);if(typeof av!=='string')av=AVN.map(n=>Math.floor(Math.random()*n).toString(36)).join('');
 let prevRank=new Map(),TM=[],lastCnt=0,lastKey='';
 function updCnt(){const c=$('#cnt');if(!c)return;const n=present().length,b=c.querySelector('b'),sm=c.querySelector('small');if(b)b.textContent=A.size;if(sm)sm.textContent=`/ ${n}人が回答`;const bar=$('#abar');if(bar)bar.style.width=(n?Math.min(100,A.size/n*100):0)+'%';if(A.size>lastCnt){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');M.pop()}lastCnt=A.size}
-function transition(){const key=role==='host'?'h'+G.ph+G.qi:role==='player'?'p'+(S?S.ph+S.qi:'w')+(myAns!=null?'a':''):role;if(key===lastKey)return;const first=!lastKey;lastKey=key;if(first||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+function transition(){const key=role==='host'?'h'+G.ph+G.qi:role==='player'?'p'+(S?S.ph+S.qi:'w')+(myAns!=null?'a':''):role;if(key===lastKey)return;const first=!lastKey;lastKey=key;if(first)return;
  app.classList.remove('enter','enter2');void app.offsetWidth;
  const host=role==='host',ph=host?G.ph:S&&S.ph,qi=host?G.qi:S&&S.qi;
  if(!host&&key.endsWith('a')){app.classList.add('enter2');return}
@@ -370,7 +367,7 @@ function transition(){const key=role==='host'?'h'+G.ph+G.qi:role==='player'?'p'+
 
 const tm=(f,ms)=>TM.push(setTimeout(f,ms));
 const clearTM=()=>{TM.forEach(clearTimeout);TM=[]};
-const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still=()=>false;
 function animRank(){
  const rk=$('#rk');if(!rk)return;const rows=[...rk.children];
  ranked().forEach((p,i)=>prevRank.set(p.key,{i,score:p.score}));
