@@ -107,6 +107,20 @@ body[data-ph=q] .bg b{animation-duration:var(--fast)!important}
 body[data-ph=q] .bg .ray{animation-duration:6s}
 body{background:transparent}
 @media(prefers-reduced-motion:reduce){.bg::before,.bg::after,.bg .ray,.bg b,.bg b i,.bg b em{animation:none}.bg b{display:none}}
+.wipe{position:fixed;inset:0;z-index:8;pointer-events:none;display:grid;grid-template-rows:repeat(4,1fr)}
+.wipe i{transform:translateX(-101%);animation:wipe .8s cubic-bezier(.7,0,.3,1) forwards}
+.wipe i:nth-child(1){background:var(--a)}.wipe i:nth-child(2){background:var(--b);animation-delay:.05s}.wipe i:nth-child(3){background:var(--c);animation-delay:.1s}.wipe i:nth-child(4){background:var(--d);animation-delay:.15s}
+@keyframes wipe{0%{transform:translateX(-101%)}45%,55%{transform:translateX(0)}100%{transform:translateX(101%)}}
+#app.enter{animation:enter .55s .35s both cubic-bezier(.2,1.2,.4,1)}
+#app.enter2{animation:enter .45s both cubic-bezier(.2,1.2,.4,1)}
+@keyframes enter{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+.ans{display:inline-flex;align-items:baseline;gap:8px;background:#fff;color:#22090f;border-radius:999px;padding:6px 20px;font-weight:800}
+.ans b{font-size:clamp(30px,4.5vw,52px);line-height:1;color:var(--a)}
+.ans small{font-size:clamp(15px,1.8vw,20px)}
+.ans.bump b{animation:bump .35s ease-out}@keyframes bump{40%{transform:scale(1.5)}}
+.abar{height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden;margin:-4px 0 14px}
+.abar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+@media(prefers-reduced-motion:reduce){.wipe{display:none}#app.enter,#app.enter2,.ans.bump b{animation:none}}
 #rest{transition:opacity .6s}
 .qimg{display:block;max-width:100%;max-height:32vh;margin:0 auto 12px;border-radius:16px;background:#fff;object-fit:contain}
 .qimg.sm{max-height:26vh}
@@ -264,6 +278,7 @@ const M=(()=>{
   loop(name){init();if(name==='q')qf=1;if(!ctx||cur===name)return;cur=name;st=0;nx=ctx.currentTime+.08},
   time(f){qf=Math.max(0,Math.min(1,f))},
   stop(){cur=null},
+  pop(){if(!ctx)return;const t=ctx.currentTime+.01;v(t,91,.09,{type:'sine',vol:.09,to:out});v(t+.04,98,.08,{type:'sine',vol:.06,to:out})},
   tick(last){if(!ctx)return;const t=ctx.currentTime+.01;v(t,last?88:84,.14,{type:'square',vol:.07,cut:6000,to:out})},
   rev(){init();cur=null;if(!ctx)return;const t=ctx.currentTime+.02;roll(t,1.1);const j=t+1.15;kick(j,1);crash(j);chord(j,[60,64,67,71,74,79],1.6);v(j,36,1.2,{type:'sawtooth',vol:.12,cut:400})},
   whoosh(){init();if(!ctx)return;const t=ctx.currentTime+.01;noise(t,.7,.18,'bandpass',300,{to2:4000,q:2})},
@@ -332,7 +347,12 @@ function avatar(code,size=40){
  return `<svg class="av" width="${size}" height="${size}" viewBox="0 -2 100 102" aria-hidden="true">${h===8?hat:''}${head}${cheek}${eyes}${mouth}${h===8?'':hat}</svg>`;
 }
 let av=store.get('bq.av2',null);if(typeof av!=='string')av=AVN.map(n=>Math.floor(Math.random()*n).toString(36)).join('');
-let prevRank=new Map(),TM=[];
+let prevRank=new Map(),TM=[],lastCnt=0,lastKey='';
+function updCnt(){const c=$('#cnt');if(!c)return;const n=present().length,b=c.querySelector('b'),sm=c.querySelector('small');if(b)b.textContent=A.size;if(sm)sm.textContent=`/ ${n}人が回答`;const bar=$('#abar');if(bar)bar.style.width=(n?Math.min(100,A.size/n*100):0)+'%';if(A.size>lastCnt){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');M.pop()}lastCnt=A.size}
+function transition(){const key=role==='host'?'h'+G.ph+G.qi:role==='player'?'p'+(S?S.ph+S.qi:'w')+(myAns!=null?'a':''):role;if(key===lastKey)return;const first=!lastKey;lastKey=key;if(first||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ app.classList.remove('enter','enter2');void app.offsetWidth;
+ if(role==='host'){const w=document.createElement('div');w.className='wipe';w.innerHTML='<i></i><i></i><i></i><i></i>';document.body.appendChild(w);setTimeout(()=>w.remove(),1100);app.classList.add('enter')}else app.classList.add('enter2')}
+
 const tm=(f,ms)=>TM.push(setTimeout(f,ms));
 const clearTM=()=>{TM.forEach(clearTimeout);TM=[]};
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -451,8 +471,8 @@ function vHost(){
  <div class="chips">${ps.map(p=>`<span>${avatar(p.av,32)}${esc(p.nick)}</span>`).join('')}</div>
  <div class="row"><button data-act="next">スタート（全${Q.length}問）</button><button class="sub" data-act="edit">問題を編集</button><button class="sub" data-act="home">ホームへ</button></div>
  ${db?'':'<p class="note">スマホとはつながっていません。スクリーンだけで進行できます（得点は付きません）。</p>'}</div>${qrBox()}</section>`;
- if(G.ph==='q')return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${Q.length}</span><span class="lead" id="cnt">${A.size} / ${ps.length}人 回答</span><span class="timer" id="tm">${Math.ceil(leftSec())}</span></div>
- <div class="qtext pop">${esc(q.q)}</div>${q.img?`<img class="qimg pop" src="${esc(q.img)}" alt="">`:''}<div class="tiles">${q.c.map((c,i)=>tile(i,c)).join('')}</div>
+ if(G.ph==='q')return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${Q.length}</span><span class="ans" id="cnt"><b>${A.size}</b><small>/ ${ps.length}人が回答</small></span><span class="timer" id="tm">${Math.ceil(leftSec())}</span></div>
+ <div class="abar"><i id="abar" style="width:${ps.length?A.size/ps.length*100:0}%"></i></div><div class="qtext pop">${esc(q.q)}</div>${q.img?`<img class="qimg pop" src="${esc(q.img)}" alt="">`:''}<div class="tiles">${q.c.map((c,i)=>tile(i,c)).join('')}</div>
  <div class="row" style="margin-top:16px"><button data-act="next">締め切る</button></div></section>`;
  if(G.ph==='rev'){const d=dist(),t=Math.max(1,A.size);return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${Q.length}　<span class="rvl">正解は ${L[q.a]}</span></span><span class="lead">${A.size}人 回答</span></div>
  <div class="qtext">${esc(q.q)}</div>${q.img?`<img class="qimg sm" src="${esc(q.img)}" alt="">`:''}<div class="tiles rv">${q.c.map((c,i)=>`<div class="tile t${i} ${i===q.a?'ok':'dim'}"><i>${L[i]}</i><span>${esc(c)}</span><span class="cnt">${d[i]}人</span><span class="fill" style="width:${d[i]/t*100}%"></span></div>`).join('')}</div>
@@ -501,6 +521,8 @@ function vEdit(){
 let hostBack='home';
 function render(){
  document.body.dataset.ph=role==='host'?G.ph:role==='player'&&S?S.ph:'';
+ transition();
+ if(role==='host'&&G.ph==='q')lastCnt=A.size;
  app.innerHTML=role==='host'?vHost():role==='player'?vPlayer():role==='edit'?vEdit():vHome();
  if(role==='host'&&G.ph==='rank')animRank();
  if(role==='host'&&G.ph==='end')applyFin(0);
@@ -578,7 +600,7 @@ function onPlayers(){
  if(role!=='host')return;
  syncPlayers();
  if(G.ph==='lobby')render();
- else if(G.ph==='q'){const c=$('#cnt');if(c)c.textContent=`${A.size} / ${present().length}人 回答`}
+ else if(G.ph==='q')updCnt()
  setConn();
 }
 
