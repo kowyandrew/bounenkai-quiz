@@ -144,8 +144,9 @@ body{background:transparent}
 .rank span{display:flex;align-items:center;gap:10px}
 .podium .av{display:block;margin:6px auto}
 .avb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:4px 0 12px}
+.avbig,#avp{display:grid;place-items:center;justify-self:center;width:max-content;margin:0 auto;padding:8px;border-radius:50%;background:radial-gradient(circle,#fff 55%,#fff1c2);border:5px solid #ffd23f;box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .avc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.avc button{padding:8px 6px;min-height:40px;font-size:14px;white-space:nowrap;background:var(--line);color:var(--cink)}
+.avc button{padding:8px 4px;min-height:40px;font-size:clamp(12px,3.4vw,14px);letter-spacing:0;white-space:nowrap;background:var(--line);color:var(--cink)}
 .who{display:inline-flex;align-items:center;gap:8px}
 .pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
@@ -504,7 +505,7 @@ function vHome(){
  <h1>忘年会クイズ大会</h1><p class="lead">スマホで4択に答える早押しクイズ。早く正解するほど高得点です。</p>
  <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="rotate(-6 200 150)"><rect x="40" y="40" width="150" height="100" rx="22" fill="var(--a)"/><rect x="210" y="40" width="150" height="100" rx="22" fill="var(--b)"/><rect x="40" y="160" width="150" height="100" rx="22" fill="var(--c)"/><rect x="210" y="160" width="150" height="100" rx="22" fill="var(--d)"/><g fill="#fff" font-family="M PLUS Rounded 1c,sans-serif" font-weight="800" font-size="56" text-anchor="middle"><text x="115" y="110">A</text><text x="285" y="110">B</text><text x="115" y="230">C</text><text x="285" y="230">D</text></g><rect x="40" y="40" width="150" height="100" rx="22" fill="none" stroke="var(--gold)" stroke-width="8"/></g><g fill="var(--gold)"><circle cx="30" cy="30" r="7"/><circle cx="378" cy="62" r="5"/><circle cx="370" cy="268" r="8"/><circle cx="22" cy="250" r="5"/><rect x="190" y="8" width="14" height="6" rx="3" transform="rotate(30 197 11)"/><rect x="200" y="284" width="14" height="6" rx="3" transform="rotate(-20 207 287)"/></g></svg>
  </div><div class="cards">
- <form class="card" id="joinf"><h2>参加する</h2><p class="note">キャラクターとニックネームは画面のランキングに出ます。</p><div class="avb"><div id="avp">${avatar(av,104)}</div><div class="avc">${AVL.map((l,i)=>`<button type="button" data-act="av" data-i="${i}">${l}をかえる</button>`).join('')}<button type="button" data-act="avr">おまかせ</button></div></div><div class="row"><input id="nick" maxlength="12" placeholder="ニックネーム（12文字まで）" value="${esc(nick)}" autocomplete="nickname"><button>参加する</button></div></form>
+ <form class="card" id="joinf"><h2>参加する</h2><p class="note">キャラクターとニックネームは画面のランキングに出ます。</p><div class="avb"><div id="avp">${avatar(av,84)}</div><div class="avc">${AVL.map((l,i)=>`<button type="button" data-act="av" data-i="${i}">${l}をかえる</button>`).join('')}<button type="button" data-act="avr">おまかせ</button></div></div><div class="row"><input id="nick" maxlength="12" placeholder="ニックネーム（12文字まで）" value="${esc(nick)}" autocomplete="nickname"><button>参加する</button></div></form>
  ${host}</div></section>`;
 }
 
@@ -541,7 +542,7 @@ function myRes(){return S&&S.res&&uid&&Array.isArray(S.res[uid])?S.res[uid]:null
 function vPlayer(){
  if(!db)return `<section class="result"><h1>つながっていません</h1><p class="lead">電波のよい場所で、QRコードからもう一度開いてください。</p><button class="sub" data-act="home">戻る</button></section>`;
  const who=`<p class="note who" style="color:#fff;opacity:.9">${avatar(av,32)}参加中：${esc(nick)}</p>`;
- if(!S||S.ph==='lobby')return `<section class="result pop"><h1>参加しました</h1>${avatar(av,140)}<p class="lead">司会がスタートするまでお待ちください。</p>${who}<button class="sub" data-act="home">ニックネームを変える</button></section>`;
+ if(!S||S.ph==='lobby')return `<section class="result pop"><h1>参加しました</h1><div class="avbig">${avatar(av,140)}</div><p class="lead">司会がスタートするまでお待ちください。</p>${who}<button class="sub" data-act="home">ニックネームを変える</button></section>`;
  const ch=Array.isArray(S.ch)?S.ch:['','','',''],qi=Number(S.qi)+1,n=Number(S.n)||0;
  if(S.ph==='q'){
   if(myAns!=null)return `<section class="result pop"><h1>回答しました</h1><div class="tiles" style="max-width:420px;margin:16px auto">${tile(myAns,ch[myAns])}</div><p class="lead">締め切りを待っています…</p>${who}</section>`;
@@ -598,7 +599,7 @@ app.addEventListener('click',e=>{
  if(tl&&SOLO&&role==='host'&&G.ph==='q'&&!A.has('me')){const i=Number((tl.className.match(/\bt(\d)\b/)||[])[1]);if(i>=0&&i<Q[G.qi].c.length){A.set('me',{c:i,ms:now()-G.t0});tl.classList.add('mine');app.querySelectorAll('.tiles .tile').forEach(x=>{if(x!==tl)x.classList.add('dim')});M.pop();updCnt()}return}
  const b=e.target.closest('[data-act]');if(!b)return;
  const act=b.dataset.act,i=Number(b.dataset.i);
- if(act==='av'||act==='avr'){const p=avParse(av);if(act==='av')p[i]=(p[i]+1)%AVN[i];else AVN.forEach((n,k)=>p[k]=Math.floor(Math.random()*n));av=p.map(x=>x.toString(36)).join('');store.set('bq.av2',av);const el=$('#avp');if(el)el.innerHTML=avatar(av,104);return}
+ if(act==='av'||act==='avr'){const p=avParse(av);if(act==='av')p[i]=(p[i]+1)%AVN[i];else AVN.forEach((n,k)=>p[k]=Math.floor(Math.random()*n));av=p.map(x=>x.toString(36)).join('');store.set('bq.av2',av);const el=$('#avp');if(el)el.innerHTML=avatar(av,84);return}
  if(act==='host'||(act==='edit'&&role==='home')){if(hostOK){go(act);return}pendingAct=act;claim(($('#pin')?.value||'').trim(),act);return}
  else if(act==='solo')soloBegin();
  else if(act==='next')next();
