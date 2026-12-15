@@ -145,7 +145,8 @@ body{background:transparent}
 .rank span{display:flex;align-items:center;gap:10px}
 .podium .av{display:block;margin:6px auto}
 .avb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:4px 0 12px}
-.avbig,#avp{display:grid;place-items:center;justify-self:center;width:max-content;margin:0 auto;padding:8px;border-radius:50%;background:radial-gradient(circle,#fff 55%,#fff1c2);border:5px solid #ffd23f;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.avs{display:flex;gap:6px;overflow-x:auto;margin:0 -4px 10px;padding:2px 4px 6px;-webkit-overflow-scrolling:touch}.avs button{flex:none;display:flex;align-items:center;gap:4px;padding:4px 10px 4px 4px;min-height:40px;font-size:13px;background:var(--line);color:var(--cink);border:3px solid transparent}.avs button.on{border-color:#ffd23f;background:#fff4c2}.avs .av{width:30px;height:30px;flex:none;background:#fff;border-radius:50%}.avs button{white-space:nowrap}
+.avbig,#avp{aspect-ratio:1/1;display:grid;place-items:center;justify-self:center;width:max-content;margin:0 auto;padding:8px;border-radius:50%;background:radial-gradient(circle,#fff 55%,#fff1c2);border:5px solid #ffd23f;box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .avc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .avc button{padding:8px 4px;min-height:40px;font-size:clamp(12px,3.4vw,14px);letter-spacing:0;white-space:nowrap;background:var(--line);color:var(--cink)}
 .who{display:inline-flex;align-items:center;gap:8px}
@@ -156,6 +157,8 @@ body{background:transparent}
 <header class="top"><b>忘年会クイズ大会</b><span class="tr"><span id="conn">準備中…</span><select id="sty" class="sub" hidden aria-label="BGMの曲調"></select><button id="mus" class="sub" hidden>音楽：オン</button></span></header>
 <main id="app"><h1>忘年会クイズ大会</h1><p>読み込んでいます…</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<!-- DiceBear（コードはMIT、使っている絵柄 Lorelei・Notionists・Open Peeps・Pixel Art・Thumbs はCC0）。dicebear.js の先頭にライセンス表記 -->
+<script src="dicebear.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -336,7 +339,34 @@ mus.addEventListener('click',()=>{M.toggle();musUI()});
 const AVN=[12,20,13,12,21],AVL=['色','形','目','口','小物'];
 const AVCOL=['#ffd7b5','#f2b48a','#c98b5e','#ffe14d','#9be0ff','#ffb3d1','#b8f28c','#c9a7ff','#fff4e0','#d8f5e6','#e3dcff','#ffd9cc'];
 const avParse=c=>{const s=String(c||'');return AVN.map((n,i)=>{const d=parseInt(s[i]||'0',36);return Number.isInteger(d)?d%n:0})};
+// DiceBear の絵柄（CC0のものだけ）。コードは "d<絵柄>-<部品>.<部品>..."
+const HC=['2c1b18','6a4e35','b58143','d6b370','e8e1e1','f59797','c93305','5b7bd8'];
+const DBS=[
+ {k:'lorelei',n:'ふんわり',base:{glassesProbability:0,earringsProbability:0,hairAccessoriesProbability:0,beardProbability:0,frecklesProbability:0},
+  sl:[['髪型','hair'],['髪の色',null,()=>HC.map(c=>({hairColor:[c]}))],['目','eyes'],['口','mouth'],['小物',null,E=>[{},...E('glasses',1),...E('earrings',1),...E('hairAccessories',1),...E('beard',1),...E('freckles',1)]]]},
+ {k:'notionists',n:'ゆる手描き',base:{glassesProbability:0,beardProbability:0,gestureProbability:0,bodyIconProbability:0,scale:155,translateY:18},
+  sl:[['髪型','hair'],['目','eyes'],['口','lips'],['ひげ',null,E=>[{},...E('beard',1)]],['小物',null,E=>[{},...E('glasses',1),...E('gesture',1)]]]},
+ {k:'openPeeps',n:'手描き人物',base:{accessoriesProbability:0,facialHairProbability:0,maskProbability:0},
+  sl:[['髪型','head'],['顔','face'],['ひげ',null,E=>[{},...E('facialHair',1)]],['小物',null,E=>[{},...E('accessories',1),...E('mask',1)]],['肌の色',null,()=>['ffdbb4','edb98a','d08b5b','ae5d29','694d3d'].map(c=>({skinColor:[c]}))]]},
+ {k:'pixelArt',n:'ドット絵',base:{glassesProbability:0,hatProbability:0,accessoriesProbability:0,beardProbability:0},
+  sl:[['髪型','hair'],['目','eyes'],['口','mouth'],['帽子',null,E=>[{},...E('hat',1)]],['小物',null,E=>[{},...E('glasses',1),...E('accessories',1),...E('beard',1)]]]},
+ {k:'thumbs',n:'もこもこ',base:{faceRotation:[0],shapeRotation:[0],faceOffsetX:[0],faceOffsetY:[0],shapeOffsetX:[0],shapeOffsetY:[0],backgroundColor:['transparent']},
+  sl:[['色',null,()=>['ff8fb8','ffd23f','69d2e7','b8f28c','c9a7ff','f88c49','f1f4dc','0a5b83'].map(c=>({shapeColor:[c]}))],['目','eyes'],['口','mouth'],['顔','face']]}
+];
+const dbList=(si,j)=>{const d=DBS[si],st=window.DB&&DB[d.k];if(!st)return[{}];d.L=d.L||[];if(d.L[j])return d.L[j];
+ const P=st.schema.properties,E=(c,opt)=>(P[c]&&P[c].items&&P[c].items.enum||[]).map(v=>({[c]:[v],[c+'Probability']:100})),sl=d.sl[j];
+ return d.L[j]=sl[1]?(P[sl[1]].items.enum||[]).map(v=>({[sl[1]]:[v]})):sl[2](E)};
+const dbParse=c=>{const m=/^d(\d)-([0-9a-z.]*)$/.exec(String(c||''));if(!m||!DBS[+m[1]])return null;const si=+m[1],v=m[2].split('.').map(x=>parseInt(x,36)||0);return{si,v:DBS[si].sl.map((_,j)=>v[j]||0)}};
+const dbCode=(si,v)=>'d'+si+'-'+v.map(x=>x.toString(36)).join('.');
+const avCache=new Map();
+function dbAvatar(d,size){
+ const key=dbCode(d.si,d.v)+'@'+size;if(avCache.has(key))return avCache.get(key);
+ if(!window.DB)return `<svg class="av" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#eee" stroke="#22090f" stroke-width="3"/></svg>`;
+ const D=DBS[d.si];let o={seed:'bq-'+D.k,size,randomizeIds:true,...D.base};D.sl.forEach((_,j)=>{const L=dbList(d.si,j);Object.assign(o,L[d.v[j]%L.length]||{})});
+ let svg='';try{svg=DB.createAvatar(DB[D.k],o).toString().replace('<svg ','<svg class="av" aria-hidden="true" ')}catch(e){svg=''}
+ avCache.set(key,svg);return svg}
 function avatar(code,size=40){
+ {const d=dbParse(code);if(d)return dbAvatar(d,size)}
  const [c,sh,e,m,h]=avParse(code),K='#22090f',R='#7a1626',F=AVCOL[c],S=`fill="${F}" stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
  const head=[`<circle cx="50" cy="56" r="36" ${S}/>`,
   `<path d="M50 18Q60 18 82 68Q90 90 68 90H32Q10 90 18 68Q40 18 50 18Z" ${S}/><rect x="34" y="76" width="32" height="14" fill="#1f3b2a"/>`,
@@ -407,6 +437,12 @@ function avatar(code,size=40){
  const cheek=e===5||e===6?'':`<ellipse cx="29" cy="64" rx="5.5" ry="3.5" fill="#ff7b8a" opacity=".55"/><ellipse cx="71" cy="64" rx="5.5" ry="3.5" fill="#ff7b8a" opacity=".55"/>`;
  return `<svg class="av" width="${size}" height="${size}" viewBox="0 -2 100 102" aria-hidden="true">${h===8?hat:''}${head}${cheek}${eyes}${mouth}${h===8?'':hat}</svg>`;
 }
+const avRand=()=>AVN.map(n=>Math.floor(Math.random()*n).toString(36)).join('');
+function dbRand(si,raw){const v=DBS[si].sl.map((_,j)=>{const L=dbList(si,j);return(j>0&&L.length>1&&L[0]&&!Object.keys(L[0]).length&&Math.random()<.5)?0:Math.floor(Math.random()*L.length)});return raw?v:dbCode(si,v)}
+function avStyles(){const d=dbParse(av),cur=d?d.si:-1;return [[-1,'いつもの'],...DBS.map((x,i)=>[i,x.n])].map(([i,n])=>`<button type="button" data-act="avs" data-s="${i}" class="${i===cur?'on':''}">${i<0?avatar('00000',30):avatar(dbCode(i,DBS[i].sl.map(()=>0)),30)}${n}</button>`).join('')}
+function avBtns(){const d=dbParse(av),ls=d?DBS[d.si].sl.map(x=>x[0]):AVL;return ls.map((l,i)=>`<button type="button" data-act="av" data-i="${i}">${l}をかえる</button>`).join('')+'<button type="button" data-act="avr">おまかせ</button>'}
+function updAv(){const p=$('#avp');if(p)p.innerHTML=avatar(av,84);const c=$('#joinf .avc');if(c)c.innerHTML=avBtns();const t=$('#avs');if(t)t.innerHTML=avStyles()}
+window.addEventListener('load',()=>{if(window.DB){avCache.clear();if(role==='home')updAv();else render()}});
 let av=store.get('bq.av2',null);if(typeof av!=='string')av=AVN.map(n=>Math.floor(Math.random()*n).toString(36)).join('');
 let prevRank=new Map(),TM=[],lastCnt=0,lastKey='';
 function updCnt(){const c=$('#cnt');if(!c)return;const n=present().length,b=c.querySelector('b'),sm=c.querySelector('small');if(b)b.textContent=A.size;if(sm)sm.textContent=`/ ${n}人が回答`;const bar=$('#abar');if(bar)bar.style.width=(n?Math.min(100,A.size/n*100):0)+'%';if(A.size>lastCnt){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');M.pop()}lastCnt=A.size}
@@ -458,7 +494,7 @@ let lastTick=99;
 
 const now=()=>Date.now()+offset; // サーバー時刻
 const ranked=()=>[...P.values()].sort((x,y)=>y.score-x.score);
-const present=()=>SOLO?[...P.values()].map(p=>({key:p.key,nick:p.nick,av:p.av})):Object.entries(PL).filter(([k,p])=>k!==uid&&p&&p.on===true&&typeof p.nick==='string'&&p.nick).map(([k,p])=>({key:k,nick:p.nick.slice(0,12),av:String(p.av||'').slice(0,5)}));
+const present=()=>SOLO?[...P.values()].map(p=>({key:p.key,nick:p.nick,av:p.av})):Object.entries(PL).filter(([k,p])=>k!==uid&&p&&p.on===true&&typeof p.nick==='string'&&p.nick).map(([k,p])=>({key:k,nick:p.nick.slice(0,12),av:String(p.av||'').slice(0,24)}));
 function dist(){const d=[0,0,0,0];A.forEach(v=>{if(d[v.c]!=null)d[v.c]++});return d}
 function leftSec(){return Math.min(G.lim,Math.max(0,G.lim-(now()-G.t0)/1000))}
 const cfgOK=()=>!!(FB.apiKey&&FB.databaseURL&&typeof firebase!=='undefined');
@@ -481,7 +517,7 @@ function syncPlayers(){
  for(const [key,p] of Object.entries(PL)){
   if(key===uid||!p||typeof p.nick!=='string'||!p.nick)continue;
   const n=p.nick.slice(0,12),o=P.get(key);
-  const pav=String(p.av||'').slice(0,5);if(o){o.nick=n;o.av=pav}else if(p.on===true)P.set(key,{key,nick:n,av:pav,score:0,gain:0,ok:null});else continue;
+  const pav=String(p.av||'').slice(0,24);if(o){o.nick=n;o.av=pav}else if(p.on===true)P.set(key,{key,nick:n,av:pav,score:0,gain:0,ok:null});else continue;
   const a=p.a;
   if(G.ph==='q'&&a&&a.q===G.qi&&a.e===G.ep&&[0,1,2,3].includes(a.c)&&!A.has(key)){const at=Number(a.at)||now();A.set(key,{c:a.c,ms:Math.min(G.lim*1000,Math.max(0,at-G.t0))})}
  }
@@ -530,7 +566,7 @@ function vHome(){
  <h1>忘年会クイズ大会</h1><p class="lead">スマホで4択に答える早押しクイズ。早く正解するほど高得点です。</p>
  <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="rotate(-6 200 150)"><rect x="40" y="40" width="150" height="100" rx="22" fill="var(--a)"/><rect x="210" y="40" width="150" height="100" rx="22" fill="var(--b)"/><rect x="40" y="160" width="150" height="100" rx="22" fill="var(--c)"/><rect x="210" y="160" width="150" height="100" rx="22" fill="var(--d)"/><g fill="#fff" font-family="M PLUS Rounded 1c,sans-serif" font-weight="800" font-size="56" text-anchor="middle"><text x="115" y="110">A</text><text x="285" y="110">B</text><text x="115" y="230">C</text><text x="285" y="230">D</text></g><rect x="40" y="40" width="150" height="100" rx="22" fill="none" stroke="var(--gold)" stroke-width="8"/></g><g fill="var(--gold)"><circle cx="30" cy="30" r="7"/><circle cx="378" cy="62" r="5"/><circle cx="370" cy="268" r="8"/><circle cx="22" cy="250" r="5"/><rect x="190" y="8" width="14" height="6" rx="3" transform="rotate(30 197 11)"/><rect x="200" y="284" width="14" height="6" rx="3" transform="rotate(-20 207 287)"/></g></svg>
  </div><div class="cards">
- <form class="card" id="joinf"><h2>参加する</h2><p class="note">キャラクターとニックネームは画面のランキングに出ます。</p><div class="avb"><div id="avp">${avatar(av,84)}</div><div class="avc">${AVL.map((l,i)=>`<button type="button" data-act="av" data-i="${i}">${l}をかえる</button>`).join('')}<button type="button" data-act="avr">おまかせ</button></div></div><div class="row"><input id="nick" maxlength="12" placeholder="ニックネーム（12文字まで）" value="${esc(nick)}" autocomplete="nickname"><button>参加する</button></div></form>
+ <form class="card" id="joinf"><h2>参加する</h2><p class="note">キャラクターとニックネームは画面のランキングに出ます。</p><div class="avs" id="avs">${avStyles()}</div><div class="avb"><div id="avp">${avatar(av,84)}</div><div class="avc">${avBtns()}</div></div><div class="row"><input id="nick" maxlength="12" placeholder="ニックネーム（12文字まで）" value="${esc(nick)}" autocomplete="nickname"><button>参加する</button></div></form>
  ${host}</div></section>`;
 }
 
@@ -624,7 +660,11 @@ app.addEventListener('click',e=>{
  if(tl&&SOLO&&role==='host'&&G.ph==='q'&&!A.has('me')){const i=Number((tl.className.match(/\bt(\d)\b/)||[])[1]);if(i>=0&&i<Q[G.qi].c.length){A.set('me',{c:i,ms:now()-G.t0});tl.classList.add('mine');app.querySelectorAll('.tiles .tile').forEach(x=>{if(x!==tl)x.classList.add('dim')});M.pop();updCnt()}return}
  const b=e.target.closest('[data-act]');if(!b)return;
  const act=b.dataset.act,i=Number(b.dataset.i);
- if(act==='av'||act==='avr'){const p=avParse(av);if(act==='av')p[i]=(p[i]+1)%AVN[i];else AVN.forEach((n,k)=>p[k]=Math.floor(Math.random()*n));av=p.map(x=>x.toString(36)).join('');store.set('bq.av2',av);const el=$('#avp');if(el)el.innerHTML=avatar(av,84);return}
+ if(act==='av'||act==='avr'||act==='avs'){const d=dbParse(av);
+  if(act==='avs'){const si=Number(b.dataset.s);av=si<0?avRand():dbRand(si)}
+  else if(d){if(act==='av'){const L=dbList(d.si,i);d.v[i]=(d.v[i]+1)%L.length}else d.v=dbRand(d.si,true);av=dbCode(d.si,d.v)}
+  else{const p=avParse(av);if(act==='av')p[i]=(p[i]+1)%AVN[i];else AVN.forEach((n,k)=>p[k]=Math.floor(Math.random()*n));av=p.map(x=>x.toString(36)).join('')}
+  store.set('bq.av2',av);updAv();return}
  if(act==='host'||(act==='edit'&&role==='home')){if(hostOK){go(act);return}pendingAct=act;claim(($('#pin')?.value||'').trim(),act);return}
  else if(act==='solo')soloBegin();
  else if(act==='next')next();
