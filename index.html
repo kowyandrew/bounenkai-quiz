@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>忘年会クイズ大会</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#b3122e,#4a0613);--deep:light-dark(#8c0b22,#300410);--card:light-dark(#fff,#1f0a0f);--cink:light-dark(#22090f,#fbeef1);--mut:light-dark(#6d5a5e,#c7b0b5);--line:light-dark(#ecd9dd,#43222a);--gold:#ffd23f;--a:#e2462c;--b:#2f4bd8;--c:#c98d00;--d:#0f8573}
+:root{color-scheme:light only;--bg:light-dark(#b3122e,#4a0613);--deep:light-dark(#8c0b22,#300410);--card:light-dark(#fff,#1f0a0f);--cink:light-dark(#22090f,#fbeef1);--mut:light-dark(#6d5a5e,#c7b0b5);--line:light-dark(#ecd9dd,#43222a);--gold:#ffd23f;--a:#e2462c;--b:#2f4bd8;--c:#c98d00;--d:#0f8573}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -143,8 +144,8 @@ body{background:transparent}
 .rank span{display:flex;align-items:center;gap:10px}
 .podium .av{display:block;margin:6px auto}
 .avb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:4px 0 12px}
-.avc{display:flex;flex-wrap:wrap;gap:8px}
-.avc button{padding:8px 14px;min-height:40px;background:var(--line);color:var(--cink)}
+.avc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.avc button{padding:8px 6px;min-height:40px;font-size:14px;white-space:nowrap;background:var(--line);color:var(--cink)}
 .who{display:inline-flex;align-items:center;gap:8px}
 .pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
