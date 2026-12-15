@@ -333,7 +333,7 @@ const styS=$('#sty');styS.innerHTML=M.styles().map(([k,n])=>`<option value="${k}
 const musUI=()=>{styS.hidden=mus.hidden=role!=='host';mus.textContent=M.on?'音楽：オン':'音楽：オフ'};
 mus.addEventListener('click',()=>{M.toggle();musUI()});
 // キャラクター（色・形・目・口・小物の5つを1文字ずつで持つ。例 "06a3b"）
-const AVN=[12,15,8,7,12],AVL=['色','形','目','口','小物'];
+const AVN=[12,20,13,12,21],AVL=['色','形','目','口','小物'];
 const AVCOL=['#ffd7b5','#f2b48a','#c98b5e','#ffe14d','#9be0ff','#ffb3d1','#b8f28c','#c9a7ff','#fff4e0','#d8f5e6','#e3dcff','#ffd9cc'];
 const avParse=c=>{const s=String(c||'');return AVN.map((n,i)=>{const d=parseInt(s[i]||'0',36);return Number.isInteger(d)?d%n:0})};
 function avatar(code,size=40){
@@ -352,7 +352,12 @@ function avatar(code,size=40){
   `<circle cx="50" cy="56" r="35" ${S}/><ellipse cx="17" cy="52" rx="10" ry="21" transform="rotate(14 17 52)" fill="${F}" stroke="${K}" stroke-width="3" style="filter:brightness(.82)"/><ellipse cx="83" cy="52" rx="10" ry="21" transform="rotate(-14 83 52)" fill="${F}" stroke="${K}" stroke-width="3" style="filter:brightness(.82)"/><ellipse cx="50" cy="63" rx="5" ry="3.5" fill="${K}"/>`,
   `<circle cx="50" cy="58" r="34" ${S}/><path d="M44 25Q42 12 50 14Q46 18 50 24Q52 10 60 15Q53 18 55 25" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
   `<path d="M44 12L54 9Q82 38 76 74Q70 94 48 93Q24 90 21 68Q20 44 44 12Z" fill="#ffe14d" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M44 12L46 4H54L54 9" fill="#6b4a2b" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 40Q72 60 64 82" stroke="#c9a52a" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-  `<rect x="66" y="14" width="10" height="20" fill="#8a5a3c" stroke="${K}" stroke-width="2.5"/><rect x="19" y="40" width="62" height="52" rx="4" ${S}/><path d="M8 46L50 12L92 46Z" fill="#e2462c" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><rect x="43" y="76" width="14" height="16" rx="2" fill="#8a5a3c" stroke="${K}" stroke-width="2.5"/>`][sh];
+  `<rect x="66" y="14" width="10" height="20" fill="#8a5a3c" stroke="${K}" stroke-width="2.5"/><rect x="19" y="40" width="62" height="52" rx="4" ${S}/><path d="M8 46L50 12L92 46Z" fill="#e2462c" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><rect x="43" y="76" width="14" height="16" rx="2" fill="#8a5a3c" stroke="${K}" stroke-width="2.5"/>`,
+  `<path d="M22 42Q8 40 10 26Q14 10 34 13Q50 5 66 13Q86 10 90 26Q92 40 78 42V90H22Z" fill="#d99a4e" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M29 43Q19 39 19 30Q21 20 36 21Q50 14 64 21Q79 20 81 30Q81 39 71 43V84H29Z" fill="${F}"/>`,
+  `<rect x="48" y="6" width="4" height="14" fill="${K}"/><circle cx="50" cy="7" r="5" fill="#e2462c" stroke="${K}" stroke-width="2"/><rect x="7" y="44" width="11" height="22" rx="3" fill="#b0b8c4" stroke="${K}" stroke-width="2.5"/><rect x="82" y="44" width="11" height="22" rx="3" fill="#b0b8c4" stroke="${K}" stroke-width="2.5"/><rect x="16" y="20" width="68" height="70" rx="10" ${S}/><g fill="${K}"><circle cx="23" cy="27" r="2"/><circle cx="77" cy="27" r="2"/><circle cx="23" cy="83" r="2"/><circle cx="77" cy="83" r="2"/></g>`,
+  `<path d="M18 62Q14 20 50 18Q86 20 82 62Q90 80 86 93Q78 85 72 93Q66 85 61 93Q55 85 50 93Q44 85 39 93Q34 85 28 93Q22 85 14 93Q10 80 18 62Z" ${S}/>`,
+  `<circle cx="29" cy="30" r="15" ${S}/><circle cx="71" cy="30" r="15" ${S}/><ellipse cx="50" cy="62" rx="41" ry="30" ${S}/><circle cx="29" cy="30" r="7" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="71" cy="30" r="7" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="30" cy="31" r="3" fill="${K}"/><circle cx="72" cy="31" r="3" fill="${K}"/>`,
+  `<path d="M50 12Q90 12 87 48Q83 80 50 93Q17 80 13 48Q10 12 50 12Z" ${S}/>`][sh];
  const eyes=[`<circle cx="37" cy="52" r="4.5" fill="${K}"/><circle cx="63" cy="52" r="4.5" fill="${K}"/>`,
   `<path d="M31 55Q37 46 43 55M57 55Q63 46 69 55" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   `<circle cx="37" cy="51" r="7.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="63" cy="51" r="7.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="38" cy="52" r="4" fill="${K}"/><circle cx="64" cy="52" r="4" fill="${K}"/><circle cx="39.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="65.5" cy="50.5" r="1.4" fill="#fff"/>`,
@@ -360,14 +365,24 @@ function avatar(code,size=40){
   `<path d="M37 44L39.4 49.6L45.5 50L40.8 53.8L42.3 59.8L37 56.5L31.7 59.8L33.2 53.8L28.5 50L34.6 49.6ZM63 44L65.4 49.6L71.5 50L66.8 53.8L68.3 59.8L63 56.5L57.7 59.8L59.2 53.8L54.5 50L60.6 49.6Z" fill="#ffd23f" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`,
   `<path d="M32 47L42 57M42 47L32 57M58 47L68 57M68 47L58 57" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,
   `<path d="M37 58C30 52 30 46 34 45C36 44.5 37 46 37 47C37 46 38 44.5 40 45C44 46 44 52 37 58ZM63 58C56 52 56 46 60 45C62 44.5 63 46 63 47C63 46 64 44.5 66 45C70 46 70 52 63 58Z" fill="#e2462c" stroke="${K}" stroke-width="2"/>`,
-  `<path d="M29 52H45M55 52H71" stroke="${K}" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="55" r="3.5" fill="${K}"/><circle cx="68" cy="55" r="3.5" fill="${K}"/>`][e];
+  `<path d="M29 52H45M55 52H71" stroke="${K}" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="55" r="3.5" fill="${K}"/><circle cx="68" cy="55" r="3.5" fill="${K}"/>`,
+  `<path d="M37 52a1 1 0 1 1 2 0a3 3 0 1 1-6 0a5 5 0 1 1 10 0a7 7 0 1 1-14 0M63 52a1 1 0 1 1 2 0a3 3 0 1 1-6 0a5 5 0 1 1 10 0a7 7 0 1 1-14 0" stroke="${K}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+  `<ellipse cx="37" cy="51" rx="9" ry="10.5" fill="${K}"/><ellipse cx="63" cy="51" rx="9" ry="10.5" fill="${K}"/><circle cx="40" cy="46.5" r="3.8" fill="#fff"/><circle cx="66" cy="46.5" r="3.8" fill="#fff"/><circle cx="34" cy="55" r="2" fill="#fff"/><circle cx="60" cy="55" r="2" fill="#fff"/><path d="M29 60Q26 68 30 70Q34 68 31 60Z" fill="#7cc8ff" stroke="${K}" stroke-width="1.2"/>`,
+  `<path d="M29 50H45M55 50H71" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/><path d="M31 51Q37 58 43 51ZM57 51Q63 58 69 51Z" fill="${K}"/>`,
+  `<circle cx="37" cy="52" r="5" fill="${K}"/><path d="M58 46L69 52L58 58" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  `<circle cx="37" cy="51" r="9" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="63" cy="51" r="9" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="37" cy="51" r="1.6" fill="${K}"/><circle cx="63" cy="51" r="1.6" fill="${K}"/>`][e];
  const mouth=[`<path d="M40 66Q50 76 60 66" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   `<path d="M39 64Q50 84 61 64Z" fill="${R}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`,
   `<path d="M40 66Q45 73 50 66Q55 73 60 66" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
   `<circle cx="50" cy="69" r="5" fill="${R}" stroke="${K}" stroke-width="2.5"/>`,
   `<path d="M51 68Q58 80 62 70Z" fill="#ff7b8a" stroke="${K}" stroke-width="2"/><path d="M38 66Q50 74 62 66" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   `<rect x="37" y="63" width="26" height="11" rx="5" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M37 68.5H63M43.5 63V74M50 63V74M56.5 63V74" stroke="${K}" stroke-width="1.5"/>`,
-  `<path d="M50 63C44 60 36 61 32 67C38 64 44 66 50 66C56 66 62 64 68 67C64 61 56 60 50 63Z" fill="${K}"/><path d="M45 72Q50 75 55 72" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`][m];
+  `<path d="M50 63C44 60 36 61 32 67C38 64 44 66 50 66C56 66 62 64 68 67C64 61 56 60 50 63Z" fill="${K}"/><path d="M45 72Q50 75 55 72" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  `<path d="M35 67Q42 59 50 63Q58 59 65 67Q58 77 50 75Q42 77 35 67Z" fill="#e2462c" stroke="${K}" stroke-width="2.5"/><path d="M37 67Q50 70 63 67" stroke="${K}" stroke-width="2" fill="none"/>`,
+  `<path d="M39 64Q50 70 61 64" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="44" y="66" width="6" height="9" rx="1.5" fill="#fff" stroke="${K}" stroke-width="2"/><rect x="50" y="66" width="6" height="9" rx="1.5" fill="#fff" stroke="${K}" stroke-width="2"/>`,
+  `<path d="M35 63H65Q63 79 50 79Q37 79 35 63Z" fill="${R}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M36 63.5L40 69L44 63.5L48 69L52 63.5L56 69L60 63.5L64 63.5Z" fill="#fff" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>`,
+  `<path d="M40 66Q50 74 60 66" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 70Q60 81 56 86Q51 82 54 71Z" fill="#9fe0ff" stroke="${K}" stroke-width="1.5"/>`,
+  `<path d="M46 61Q56 63 49 67.5Q56 72 46 74" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`][m];
  const hat=['',
   `<path d="M16 33Q44 -2 84 16L82 34Z" fill="#e2462c" stroke="${K}" stroke-width="2.5"/><rect x="13" y="28" width="74" height="11" rx="5.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="86" cy="16" r="7" fill="#fff" stroke="${K}" stroke-width="2.5"/>`,
   `<rect x="14" y="31" width="72" height="9" rx="2" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="50" cy="35.5" r="4" fill="#e2462c"/><path d="M85 34L97 27L95 41Z" fill="#fff" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`,
@@ -379,7 +394,16 @@ function avatar(code,size=40){
   `<g fill="#3a2418" stroke="${K}" stroke-width="2"><circle cx="24" cy="30" r="13"/><circle cx="40" cy="18" r="14"/><circle cx="60" cy="18" r="14"/><circle cx="76" cy="30" r="13"/><circle cx="50" cy="12" r="12"/></g>`,
   `<path d="M38 26Q50 30 62 26L58 18H42Z" fill="#22090f"/><path d="M44 18Q50 0 60 8Q52 8 52 18Z" fill="#22090f"/>`,
   `<path d="M30 30L26 6L40 24ZM70 30L74 6L60 24Z" fill="#ffd23f" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`,
-  `<path d="M38 24L30 6M62 24L70 6" stroke="${K}" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="6" r="5" fill="#e2462c" stroke="${K}" stroke-width="2"/><circle cx="70" cy="6" r="5" fill="#2f4bd8" stroke="${K}" stroke-width="2"/>`][h];
+  `<path d="M38 24L30 6M62 24L70 6" stroke="${K}" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="6" r="5" fill="#e2462c" stroke="${K}" stroke-width="2"/><circle cx="70" cy="6" r="5" fill="#2f4bd8" stroke="${K}" stroke-width="2"/>`,
+  `<circle cx="37" cy="51" r="9" fill="rgba(255,255,255,.2)" stroke="${K}" stroke-width="3"/><circle cx="63" cy="51" r="9" fill="rgba(255,255,255,.2)" stroke="${K}" stroke-width="3"/><path d="M46 51H54" stroke="${K}" stroke-width="3"/><path d="M29 39Q37 34 45 39M55 39Q63 34 71 39" stroke="${K}" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="61" rx="7" ry="9" fill="#ffb08a" stroke="${K}" stroke-width="2.5"/><path d="M33 71Q42 64 50 70Q58 64 67 71Q58 77 50 73Q42 77 33 71Z" fill="${K}"/>`,
+  `<ellipse cx="50" cy="9" rx="24" ry="7" fill="none" stroke="#ffd23f" stroke-width="5"/><ellipse cx="50" cy="9" rx="24" ry="7" fill="none" stroke="${K}" stroke-width="1" opacity=".5"/>`,
+  `<path d="M72 26Q70 34 66 38" stroke="#3a9a4a" stroke-width="3" fill="none"/><g stroke="${K}" stroke-width="2" fill="#ff8fb8"><circle cx="72" cy="11" r="6.5"/><circle cx="81" cy="18" r="6.5"/><circle cx="78" cy="28" r="6.5"/><circle cx="66" cy="28" r="6.5"/><circle cx="63" cy="18" r="6.5"/></g><circle cx="72" cy="20" r="5.5" fill="#ffd23f" stroke="${K}" stroke-width="2"/>`,
+  `<path d="M68 24Q74 20 70 14M80 14Q76 20 82 24M82 30Q76 34 80 40M70 40Q74 34 68 30" stroke="#e2462c" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
+  `<path d="M82 24Q90 36 85 43Q78 46 77 39Q77 34 82 24Z" fill="#9fe0ff" stroke="${K}" stroke-width="2"/><path d="M17 40Q22 48 19 52Q14 53 14 49Q14 46 17 40Z" fill="#9fe0ff" stroke="${K}" stroke-width="1.8"/>`,
+  `<path d="M26 22Q50 36 76 14Q80 10 74 10Q52 26 30 14Q24 14 26 22Z" fill="#ffe14d" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M74 10L80 6" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round"/>`,
+  `<rect x="62" y="59" width="20" height="8" rx="3" transform="rotate(-20 72 63)" fill="#f2c79a" stroke="${K}" stroke-width="2"/><rect x="69" y="59" width="6" height="8" transform="rotate(-20 72 63)" fill="#e8b585"/>`,
+  `<path d="M16 30Q50 20 84 30" stroke="#2f4bd8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M82 28L96 46L89 50L76 34Z" fill="#2f4bd8" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M84 36L92 46M80 32L86 40" stroke="#ffd23f" stroke-width="2"/>`,
+  `<rect x="76" y="62" width="17" height="26" rx="2" fill="#ffc93c" stroke="${K}" stroke-width="2.5"/><path d="M76 63Q76 55 82 58Q86 52 91 57Q95 56 93 63Z" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M93 68H98V82H93" fill="none" stroke="${K}" stroke-width="2.5"/>`][h];
  const cheek=e===5||e===6?'':`<ellipse cx="29" cy="64" rx="5.5" ry="3.5" fill="#ff7b8a" opacity=".55"/><ellipse cx="71" cy="64" rx="5.5" ry="3.5" fill="#ff7b8a" opacity=".55"/>`;
  return `<svg class="av" width="${size}" height="${size}" viewBox="0 -2 100 102" aria-hidden="true">${h===8?hat:''}${head}${cheek}${eyes}${mouth}${h===8?'':hat}</svg>`;
 }
