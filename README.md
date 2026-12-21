@@ -10,4 +10,5 @@ Firebase の設定値（apiKey など）は公開を前提とした値。書き�
 
 ## 使っている素材のライセンス
 - `dicebear.js`：DiceBear 9.4.3（コードは MIT License。全文はファイルの先頭）。絵柄は Lorelei（Lisa Wischofsky）・Notionists（Zoish）・Open Peeps（Pablo Stanley）・Pixel Art・Thumbs（DiceBear）で、すべて CC0 1.0
+- `img/chara_*.png`：自社のキャラクター（バナナ住宅・楽ちん住宅・買っちゃいます不動産・ゆげまる）。社内の忘年会用に使う
 - 「いつもの」のキャラクター、BGM、効果音はこのアプリのオリジナル
