@@ -145,7 +145,7 @@ body{background:transparent}
 .rank span{display:flex;align-items:center;gap:10px}
 .podium .av{display:block;margin:6px auto}
 .avb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:4px 0 12px}
-.avs{display:flex;gap:6px;overflow-x:auto;margin:0 -4px 10px;padding:2px 4px 6px;-webkit-overflow-scrolling:touch}.avs button{flex:none;display:flex;align-items:center;gap:4px;padding:4px 10px 4px 4px;min-height:40px;font-size:13px;background:var(--line);color:var(--cink);border:3px solid transparent}.avs button.on{border-color:#ffd23f;background:#fff4c2}.avs .av{width:30px;height:30px;flex:none;background:#fff;border-radius:50%}img.av{background:#fff;border-radius:50%;object-fit:cover;display:inline-block}.avs button{white-space:nowrap}
+.avs{margin:0 0 10px}.avk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.avk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:0;background:var(--line);color:var(--cink);border:3px solid transparent;font-size:12px;line-height:1.2}.avk button.on{border-color:#ffd23f;background:#fff4c2}.avs .avk .av{width:56px;height:56px}.avs .avk small{font-size:9px;opacity:.75;white-space:normal;text-align:center;letter-spacing:-.03em}.avo{display:flex;flex-wrap:wrap;gap:6px}.avo button{flex:none;display:flex;align-items:center;gap:4px;padding:4px 10px 4px 4px;min-height:40px;font-size:13px;background:var(--line);color:var(--cink);border:3px solid transparent}.avs button.on{border-color:#ffd23f;background:#fff4c2}.avs .av{width:30px;height:30px;flex:none;background:#fff;border-radius:50%}img.av{background:#fff;border-radius:50%;object-fit:cover;display:inline-block}.avs button{white-space:nowrap}
 .avbig,#avp{aspect-ratio:1/1;display:grid;place-items:center;justify-self:center;width:max-content;margin:0 auto;padding:8px;border-radius:50%;background:radial-gradient(circle,#fff 55%,#fff1c2);border:5px solid #ffd23f;box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .avc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .avc button{padding:8px 4px;min-height:40px;font-size:clamp(12px,3.4vw,14px);letter-spacing:0;white-space:nowrap;background:var(--line);color:var(--cink)}
@@ -359,7 +359,7 @@ const dbList=(si,j)=>{const d=DBS[si],st=window.DB&&DB[d.k];if(!st)return[{}];d.
 const dbParse=c=>{const m=/^d(\d)-([0-9a-z.]*)$/.exec(String(c||''));if(!m||!DBS[+m[1]])return null;const si=+m[1],v=m[2].split('.').map(x=>parseInt(x,36)||0);return{si,v:DBS[si].sl.map((_,j)=>v[j]||0)}};
 const dbCode=(si,v)=>'d'+si+'-'+v.map(x=>x.toString(36)).join('.');
 // 会社のキャラクター（画像）。コードは "c<キャラ>-<ポーズ>"
-const CH=[{n:'バナナ住宅',f:['banana']},{n:'楽ちん住宅',f:['raku']},{n:'買っちゃいます不動産',f:['kacchi']},{n:'ゆげまる',f:['yuge0','yuge1','yuge2','yuge3']}];
+const CH=[{n:'住太君',b:'バナナ住宅',f:['banana']},{n:'ひらにゃん',b:'楽ちん住宅',f:['raku','raku2']},{n:'かっちゃん',b:'買っちゃいます不動産',f:['kacchi']},{n:'ゆげまる',b:'ZUTTO道場',f:['yuge0','yuge1','yuge2','yuge3','yuge4']}];
 const chParse=c=>{const m=/^c(\d)-(\d+)$/.exec(String(c||''));if(!m||!CH[+m[1]])return null;const k=+m[1];return{k,p:(+m[2])%CH[k].f.length}};
 const chImg=(k,p,size)=>`<img class="av" src="img/chara_${CH[k].f[p]}.png" width="${size}" height="${size}" alt="" draggable="false">`;
 const avCache=new Map();
@@ -444,7 +444,8 @@ function avatar(code,size=40){
 }
 const avRand=()=>AVN.map(n=>Math.floor(Math.random()*n).toString(36)).join('');
 function dbRand(si,raw){const v=DBS[si].sl.map((_,j)=>{const L=dbList(si,j);return(j>0&&L.length>1&&L[0]&&!Object.keys(L[0]).length&&Math.random()<.5)?0:Math.floor(Math.random()*L.length)});return raw?v:dbCode(si,v)}
-function avStyles(){const d=dbParse(av),c=chParse(av),cur=c?'c'+c.k:d?String(d.si):(-1)+'';return [...CH.map((x,k)=>['c'+k,x.n,chImg(k,0,30)]),['-1','いつもの',avatar('00000',30)],...DBS.map((x,i)=>[String(i),x.n,avatar(dbCode(i,DBS[i].sl.map(()=>0)),30)])].map(([i,n,img])=>`<button type="button" data-act="avs" data-s="${i}" class="${i===cur?'on':''}">${img}${n}</button>`).join('')}
+function avStyles(){const d=dbParse(av),c=chParse(av),cur=c?'c'+c.k:d?String(d.si):(-1)+'';
+ return `<div class="avk">${CH.map((x,k)=>`<button type="button" data-act="avs" data-s="c${k}" class="${'c'+k===cur?'on':''}">${chImg(k,0,56)}<b>${x.n}</b><small>${x.b}</small></button>`).join('')}</div><div class="avo">${[['-1','いつもの',avatar('00000',30)],...DBS.map((x,i)=>[String(i),x.n,avatar(dbCode(i,DBS[i].sl.map(()=>0)),30)])].map(([i,n,img])=>`<button type="button" data-act="avs" data-s="${i}" class="${i===cur?'on':''}">${img}${n}</button>`).join('')}</div>`}
 function avBtns(){const c=chParse(av);if(c)return CH[c.k].f.length>1?'<button type="button" data-act="av" data-i="0">ポーズをかえる</button><button type="button" data-act="avr">おまかせ</button>':'';const d=dbParse(av),ls=d?DBS[d.si].sl.map(x=>x[0]):AVL;return ls.map((l,i)=>`<button type="button" data-act="av" data-i="${i}">${l}をかえる</button>`).join('')+'<button type="button" data-act="avr">おまかせ</button>'}
 function updAv(){const p=$('#avp');if(p)p.innerHTML=avatar(av,84);const c=$('#joinf .avc');if(c)c.innerHTML=avBtns();const t=$('#avs');if(t)t.innerHTML=avStyles()}
 window.addEventListener('load',()=>{if(window.DB){avCache.clear();if(role==='home')updAv();else render()}});
