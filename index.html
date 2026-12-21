@@ -359,9 +359,13 @@ const dbList=(si,j)=>{const d=DBS[si],st=window.DB&&DB[d.k];if(!st)return[{}];d.
 const dbParse=c=>{const m=/^d(\d)-([0-9a-z.]*)$/.exec(String(c||''));if(!m||!DBS[+m[1]])return null;const si=+m[1],v=m[2].split('.').map(x=>parseInt(x,36)||0);return{si,v:DBS[si].sl.map((_,j)=>v[j]||0)}};
 const dbCode=(si,v)=>'d'+si+'-'+v.map(x=>x.toString(36)).join('.');
 // 会社のキャラクター（画像）。コードは "c<キャラ>-<ポーズ>"
-const CH=[{n:'住太君',b:'バナナ住宅',f:['banana']},{n:'ひらにゃん',b:'楽ちん住宅',f:['raku','raku2']},{n:'かっちゃん',b:'買っちゃいます不動産',f:['kacchi']},{n:'ゆげまる',b:'ZUTTO道場',f:['yuge0','yuge1','yuge2','yuge3','yuge4']}];
-const chParse=c=>{const m=/^c(\d)-(\d+)$/.exec(String(c||''));if(!m||!CH[+m[1]])return null;const k=+m[1];return{k,p:(+m[2])%CH[k].f.length}};
-const chImg=(k,p,size)=>`<img class="av" src="img/chara_${CH[k].f[p]}.png" width="${size}" height="${size}" alt="" draggable="false">`;
+const CH=[{n:'住太君',b:'バナナ住宅',f:['banana','banana2']},{n:'ひらにゃん',b:'楽ちん住宅',f:['raku','raku2']},{n:'かっちゃん',b:'買っちゃいます不動産',f:['kacchi']},{n:'ゆげまる',b:'ZUTTO道場',f:Array.from({length:17},(_,i)=>'yuge'+i),hat:4}];
+const HATS=['','y','g'];
+// 帽子の色は "c<キャラ>-<ポーズ>.<色>"（ゆげまるの最初の4ポーズだけ。0青 1黄 2緑）
+const chHat=(k,p)=>!!CH[k].hat&&p<CH[k].hat;
+const chParse=c=>{const m=/^c(\d)-(\d+)(?:\.(\d))?$/.exec(String(c||''));if(!m||!CH[+m[1]])return null;const k=+m[1],p=(+m[2])%CH[k].f.length;return{k,p,h:chHat(k,p)?(+(m[3]||0))%HATS.length:0}};
+const chCode=(k,p,h)=>'c'+k+'-'+p+(h?'.'+h:'');
+const chImg=(k,p,size,h=0)=>`<img class="av" src="img/chara_${CH[k].f[p]}${HATS[h]||''}.png" width="${size}" height="${size}" alt="" draggable="false">`;
 const avCache=new Map();
 function dbAvatar(d,size){
  const key=dbCode(d.si,d.v)+'@'+size;if(avCache.has(key))return avCache.get(key);
@@ -370,7 +374,7 @@ function dbAvatar(d,size){
  let svg='';try{svg=DB.createAvatar(DB[D.k],o).toString().replace('<svg ','<svg class="av" aria-hidden="true" ')}catch(e){svg=''}
  avCache.set(key,svg);return svg}
 function avatar(code,size=40){
- {const c=chParse(code);if(c)return chImg(c.k,c.p,size)}
+ {const c=chParse(code);if(c)return chImg(c.k,c.p,size,c.h)}
  {const d=dbParse(code);if(d)return dbAvatar(d,size)}
  const [c,sh,e,m,h]=avParse(code),K='#22090f',R='#7a1626',F=AVCOL[c],S=`fill="${F}" stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
  const head=[`<circle cx="50" cy="56" r="36" ${S}/>`,
@@ -446,7 +450,7 @@ const avRand=()=>AVN.map(n=>Math.floor(Math.random()*n).toString(36)).join('');
 function dbRand(si,raw){const v=DBS[si].sl.map((_,j)=>{const L=dbList(si,j);return(j>0&&L.length>1&&L[0]&&!Object.keys(L[0]).length&&Math.random()<.5)?0:Math.floor(Math.random()*L.length)});return raw?v:dbCode(si,v)}
 function avStyles(){const d=dbParse(av),c=chParse(av),cur=c?'c'+c.k:d?String(d.si):(-1)+'';
  return `<div class="avk">${CH.map((x,k)=>`<button type="button" data-act="avs" data-s="c${k}" class="${'c'+k===cur?'on':''}">${chImg(k,0,56)}<b>${x.n}</b><small>${x.b}</small></button>`).join('')}</div><div class="avo">${[['-1','いつもの',avatar('00000',30)],...DBS.map((x,i)=>[String(i),x.n,avatar(dbCode(i,DBS[i].sl.map(()=>0)),30)])].map(([i,n,img])=>`<button type="button" data-act="avs" data-s="${i}" class="${i===cur?'on':''}">${img}${n}</button>`).join('')}</div>`}
-function avBtns(){const c=chParse(av);if(c)return CH[c.k].f.length>1?'<button type="button" data-act="av" data-i="0">ポーズをかえる</button><button type="button" data-act="avr">おまかせ</button>':'';const d=dbParse(av),ls=d?DBS[d.si].sl.map(x=>x[0]):AVL;return ls.map((l,i)=>`<button type="button" data-act="av" data-i="${i}">${l}をかえる</button>`).join('')+'<button type="button" data-act="avr">おまかせ</button>'}
+function avBtns(){const c=chParse(av);if(c)return CH[c.k].f.length>1?'<button type="button" data-act="av" data-i="0">ポーズをかえる</button>'+(chHat(c.k,c.p)?'<button type="button" data-act="av" data-i="1">帽子の色をかえる</button>':'')+'<button type="button" data-act="avr">おまかせ</button>':'';const d=dbParse(av),ls=d?DBS[d.si].sl.map(x=>x[0]):AVL;return ls.map((l,i)=>`<button type="button" data-act="av" data-i="${i}">${l}をかえる</button>`).join('')+'<button type="button" data-act="avr">おまかせ</button>'}
 function updAv(){const p=$('#avp');if(p)p.innerHTML=avatar(av,84);const c=$('#joinf .avc');if(c)c.innerHTML=avBtns();const t=$('#avs');if(t)t.innerHTML=avStyles()}
 window.addEventListener('load',()=>{if(window.DB){avCache.clear();if(role==='home')updAv();else render()}});
 let av=store.get('bq.av2',null);if(typeof av!=='string')av=AVN.map(n=>Math.floor(Math.random()*n).toString(36)).join('');
@@ -669,7 +673,7 @@ app.addEventListener('click',e=>{
  if(act==='av'||act==='avr'||act==='avs'){const d=dbParse(av);
   const c=chParse(av);
   if(act==='avs'){const s=b.dataset.s;if(s[0]==='c')av='c'+s.slice(1)+'-0';else{const si=Number(s);av=si<0?avRand():dbRand(si)}}
-  else if(c){const n=CH[c.k].f.length;av='c'+c.k+'-'+(act==='av'?(c.p+1)%n:Math.floor(Math.random()*n))}
+  else if(c){const n=CH[c.k].f.length;let p=c.p,h=c.h;if(act==='av'){if(i===1)h=(h+1)%HATS.length;else p=(p+1)%n}else{p=Math.floor(Math.random()*n);h=Math.floor(Math.random()*HATS.length)}av=chCode(c.k,p,chHat(c.k,p)?h:0)}
   else if(d){if(act==='av'){const L=dbList(d.si,i);d.v[i]=(d.v[i]+1)%L.length}else d.v=dbRand(d.si,true);av=dbCode(d.si,d.v)}
   else{const p=avParse(av);if(act==='av')p[i]=(p[i]+1)%AVN[i];else AVN.forEach((n,k)=>p[k]=Math.floor(Math.random()*n));av=p.map(x=>x.toString(36)).join('')}
   store.set('bq.av2',av);updAv();return}
