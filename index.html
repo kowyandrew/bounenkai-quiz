@@ -140,6 +140,47 @@ body{background:transparent}
 .filebtn:focus-within{outline:3px solid var(--gold);outline-offset:2px}#rest.wait{opacity:0;pointer-events:none}
 .cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.cf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* 上位3人の発表（スポットライト） */
+.spot{position:fixed;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 46%,rgba(255,240,180,.28),rgba(8,4,16,.9) 62%);animation:spin_in .35s ease-out both}
+.spot.out{animation:spin_out .6s ease-in forwards}
+@keyframes spin_in{from{opacity:0}to{opacity:1}}@keyframes spin_out{to{opacity:0;transform:scale(1.15)}}
+.spot .beam{position:absolute;left:50%;top:-20vh;width:70vmin;height:140vh;margin-left:-35vmin;background:linear-gradient(rgba(255,250,215,.42),rgba(255,250,215,.08));clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform-origin:50% 0;animation:beam 1.8s ease-in-out infinite alternate;filter:blur(6px)}
+.spot .beam.b2{animation-delay:-.9s;animation-duration:2.3s;opacity:.7}
+@keyframes beam{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.spot.hit .beam{animation:none;transform:none}
+.spot .sbox{position:relative;text-align:center;color:#fff;padding:0 12px}
+.spot em{display:block;font-style:normal;font-weight:900;font-size:clamp(36px,min(9vw,12vh),110px);line-height:1.1;-webkit-text-stroke:3px #1b1b2f;paint-order:stroke fill;text-shadow:6px 6px 0 #1b1b2f;animation:spop .6s cubic-bezier(.2,1.6,.4,1) both}
+.spot.tease em{animation:tease .5s ease-in-out infinite alternate}
+@keyframes tease{from{transform:scale(1)}to{transform:scale(1.08)}}
+.spot .sav{display:inline-grid;place-items:center;margin-top:8px;padding:12px;border-radius:50%;background:#fff;border:10px solid var(--mc);box-shadow:0 0 70px 14px var(--mg);animation:spop .7s .2s cubic-bezier(.2,1.6,.4,1) both,shake .5s .9s}
+.spot .sav .av{width:min(40vw,34vh,260px);height:min(40vw,34vh,260px)}
+.spot b{display:block;font-size:clamp(28px,min(7vw,9vh),84px);font-weight:900;margin-top:8px;-webkit-text-stroke:2px #1b1b2f;paint-order:stroke fill;text-shadow:4px 4px 0 #1b1b2f;animation:spop .6s .5s both;overflow-wrap:anywhere}
+.spot span{display:block;font-size:clamp(20px,min(4vw,6vh),44px);font-weight:800;color:var(--mc);animation:spop .6s .75s both}
+@keyframes spop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none;opacity:1}}
+.spot.p3{--mc:#e09a5a;--mg:rgba(224,154,90,.55)}.spot.p2{--mc:#dfe6f0;--mg:rgba(220,230,245,.6)}.spot.p1{--mc:#ffd23f;--mg:rgba(255,210,63,.8)}
+.spot.p1{background:radial-gradient(circle at 50% 50%,rgba(255,225,120,.55),rgba(120,40,0,.85) 70%)}
+.spot.p1::before{content:'';position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(rgba(255,230,120,.28) 0 7deg,transparent 7deg 14deg);animation:spin 9s linear infinite}
+.spot .yusho{display:block;font-size:clamp(56px,min(17vw,18vh),210px);font-weight:900;line-height:1;letter-spacing:.06em;background:linear-gradient(#fffbe0,#ffd23f 45%,#c98d00 55%,#ffe98a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #5a3a00;filter:drop-shadow(6px 6px 0 #1b1b2f);animation:spop .8s cubic-bezier(.2,1.6,.4,1) both}
+.spot .crown{display:block;font-size:clamp(32px,min(8vw,9vh),90px);line-height:1;margin-bottom:-.15em;animation:spop .6s .35s both,bob 1s 1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-10px) rotate(6deg)}}
+.blk{position:fixed;inset:0;z-index:9;background:#000;pointer-events:none;opacity:0;transition:opacity 1.2s}.blk.on{opacity:.92}
+.fw{position:fixed;inset:0;pointer-events:none;z-index:11}
+.fw p{position:absolute;margin:0;width:0;height:0}
+.fw i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);animation:burst 1.3s cubic-bezier(.1,.8,.3,1) forwards}
+@keyframes burst{0%{transform:rotate(var(--a)) translateX(0) scale(1.4);opacity:1}80%{opacity:1}100%{transform:rotate(var(--a)) translateX(var(--d)) translateY(30px) scale(.3);opacity:0}}
+.sparkle{position:fixed;inset:0;pointer-events:none;z-index:11}
+.sparkle i{position:absolute;font-style:normal;font-size:28px;animation:twk 1.2s ease-in-out infinite alternate}
+@keyframes twk{from{opacity:.2;transform:scale(.5) rotate(0)}to{opacity:1;transform:scale(1.3) rotate(40deg)}}
+/* 参加者のスマホ：結果 */
+.prize{border-radius:24px;padding:24px 12px;margin:0 auto;max-width:440px;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.prize.p1{background:linear-gradient(160deg,#fff6c4,#ffd23f 40%,#e0a800 75%,#fff0a0);color:#3a2400;animation:glow 1.2s ease-in-out infinite alternate}
+.prize.p2{background:linear-gradient(160deg,#fff,#dfe6f0 50%,#b8c2d0);color:#22303f}
+.prize.p3{background:linear-gradient(160deg,#ffe9d6,#e09a5a 55%,#b86c30);color:#3a1d00}
+@keyframes glow{from{box-shadow:0 0 20px 4px rgba(255,210,63,.6)}to{box-shadow:0 0 50px 14px rgba(255,240,150,.95)}}
+.prize .big{font-size:clamp(56px,18vw,110px)}.prize .avbig{border-color:#fff}
+.winner{display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:900;margin:8px 0}
+.reveal{list-style:none;padding:0;margin:16px auto;max-width:420px;text-align:left}.reveal li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);color:#22090f;border-radius:14px;padding:8px 12px;margin:8px 0;font-weight:800;font-size:18px}.reveal li.q{opacity:.6}
+.pmus{margin-top:12px}
 .av{flex:none;vertical-align:middle}
 .chips span{display:inline-flex;align-items:center;gap:6px}
 .rank span{display:flex;align-items:center;gap:10px}
@@ -260,6 +301,9 @@ const M=(()=>{
  const clap=(t,vol=.35)=>{noise(t,.18,vol,'bandpass',1400,{q:1.2,rs:.25});noise(t+.012,.12,vol*.6,'bandpass',1800,{q:1})};
  const hat=(t,vol,open)=>noise(t,open?.16:.04,vol,'highpass',open?7000:9000);
  const crash=(t,vol=.35)=>noise(t,1.8,vol,'highpass',5000,{rs:.6});
+ function timp(t,n=41,vol=.5){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz(n)*1.04,t);o.frequency.exponentialRampToValueAtTime(hz(n),t+.08);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(g);g.connect(out);o.start(t);o.stop(t+1.2);noise(t,.08,vol*.25,'lowpass',400,{rs:.3})}
+ const brass=(t,ns,dur,vol=.035)=>ns.forEach(n=>{v(t,n,dur,{type:'sawtooth',vol,cut:700,sweep:5,att:.04,det:9,rs:.4,send:.15});v(t,n-12,dur,{type:'sawtooth',vol:vol*.6,cut:500,sweep:4,att:.05})});
+ const bell=(t,n,vol=.05)=>{v(t,n,1.4,{type:'sine',vol,to:out,rs:.5,send:.3,att:.002});v(t,n+19,.6,{type:'sine',vol:vol*.3,to:out,att:.002})};
  function stepPlay(name,i,t,sd){
   const S=SONG[name],[root,iv]=S.ch[(i>>4)%4],k=i%16;
   if(name==='q'){
@@ -302,12 +346,21 @@ const M=(()=>{
     v(t,n+up-12,d,{type:'sawtooth',vol:.025,cut:1800,att:.01})}
   }
   if(name==='rank')v(t,root+24+iv[(k*3)%iv.length],sd*.7,{type:'triangle',vol:.04,cut:5000,send:.35});
+  if(name==='win'){ // 優勝のあとは豪華に：ブラス・ベル・シンバル・タンバリンを重ねる
+   const bar=i>>4;
+   if(k===0){crash(t,bar%2?.18:.3);timp(t,root-24,.35)}
+   if(k===0||k===6||k===10)brass(t,iv.slice(0,3).map(x=>root+12+x),sd*(k===10?5:2.2),.022);
+   if(k%2===0)bell(t,root+36+iv[(k/2)%iv.length],.022);
+   if(k%2===1)noise(t,.05,.06,'highpass',8500);
+   const n=MELD[i];if(n!=null)v(t,n+24,sd*MLEN[i]*.9,{type:'sawtooth',vol:.012,cut:5000,det:10,rs:.3});
+   if(k===15&&bar%4===3)roll(t,sd*.9,.05,.2);
+  }
  }
  function pump(){
   if(!ctx||!cur)return;const S=SONG[cur],sd=60/(cur==='q'?126+50*(1-qf):S.bpm)/4;
   while(nx<ctx.currentTime+.12){stepPlay(cur,st,nx+(st%2?S.sw*sd:0),sd);nx+=sd;st=(st+1)%64}
  }
- function roll(t,sec,from=.03,to=.3){const n=Math.floor(sec/.045);for(let k=0;k<n;k++){const f=k/n;noise(t+k*.045,.06,from+(to-from)*f**2,'bandpass',1600+f*600,{q:.9})}noise(t,sec,.12,'bandpass',500,{to2:5000,rise:true})}
+ function roll(t,sec,from=.03,to=.3,big){if(big){const n=Math.floor(sec/.06);for(let k=0;k<n;k++){const f=k/n;timp(t+k*.06,k%2?41:36,.12+.4*f**2)}noise(t,sec,.18,'highpass',3000,{to2:9000,rise:true,rs:.5})}const n=Math.floor(sec/.045);for(let k=0;k<n;k++){const f=k/n;noise(t+k*.045,.06,from+(to-from)*f**2,'bandpass',1600+f*600,{q:.9})}noise(t,sec,.12,'bandpass',500,{to2:5000,rise:true})}
  function chord(t,ns,dur,vol=.04){ns.forEach(n=>{v(t,n,dur,{vol,cut:3200,att:.01,det:7,rs:.45,sweep:.4});v(t,n,dur*.6,{type:'square',vol:vol*.5,cut:2500})})}
  return{
   init,
@@ -320,10 +373,21 @@ const M=(()=>{
   slam(){if(!ctx)return;const t=ctx.currentTime+.01;noise(t,.25,.3,'lowpass',1800,{to2:200,q:1});v(t,48,.35,{type:'sine',vol:.22,to:out});v(t,60,.25,{type:'square',vol:.05,to:out})},
   whoosh(){init();if(!ctx)return;const t=ctx.currentTime+.01;noise(t,.7,.18,'bandpass',300,{to2:4000,q:2})},
   ding(){if(!ctx)return;const t=ctx.currentTime+.01;[0,.09].forEach((d,i)=>{v(t+d,[84,91][i],.9,{type:'sine',vol:.08,to:out,rs:.4,send:.3})})},
-  roll(sec){init();cur=null;if(!ctx)return;roll(ctx.currentTime+.02,sec)},
-  hit(place){init();if(!ctx)return;const t=ctx.currentTime+.02;kick(t,1);crash(t,place===1?.45:.3);
-   if(place===3)chord(t,[57,60,64,69],1.4);
-   else if(place===2)chord(t,[53,57,60,65,69],1.6);
+  roll(sec,big){init();cur=null;if(!ctx)return;roll(ctx.currentTime+.02,sec,.03,.3,big)},
+  heart(n){init();if(!ctx)return;const t=ctx.currentTime+.02;for(let k=0;k<n;k++){const b=t+k*.75;v(b,33,.2,{type:'sine',vol:.35,to:out});v(b+.2,33,.18,{type:'sine',vol:.25,to:out})}},
+  // 優勝ファンファーレ（このアプリのオリジナル、約8秒）
+  champ(){init();cur=null;if(!ctx)return;const t=ctx.currentTime+.03,L=(d,n,len,vol=.055)=>{v(t+d,n,len,{type:'sawtooth',vol,cut:900,sweep:4,att:.02,det:8,rs:.45,send:.25,vib:len>.6?1:0});v(t+d,n+12,len,{type:'square',vol:vol*.35,cut:3000,att:.02})};
+   kick(t,1);crash(t,.45);timp(t,36,.6);brass(t,[60,64,67],.3,.03);
+   [[0,67,.15],[.17,67,.15],[.33,67,.15],[.5,72,.45],[1,76,.45],[1.5,79,.95]].forEach(([d,n,l])=>L(d,n,l));
+   brass(t+.5,[60,64,67,72],1.9,.03);timp(t+1.5,43,.4);
+   kick(t+2.5,.9);crash(t+2.5,.3);brass(t+2.5,[65,69,72,77],1.4,.032);[[2.5,77,.45],[3,76,.45],[3.5,74,.45]].forEach(([d,n,l])=>L(d,n,l));
+   kick(t+4,.9);brass(t+4,[67,71,74,79],1,.034);L(4,79,.9);roll(t+4,1,.04,.35,true);
+   const e=t+5;kick(e,1);crash(e,.5);crash(e+.02,.35);timp(e,36,.7);v(e,24,3,{type:'sine',vol:.3,to:out});brass(e,[48,60,64,67,72,76,79],3.2,.03);L(5,84,3,.06);
+   [96,91,88,84,79,76,72,67].forEach((n,k)=>bell(e+.1+k*.11,n,.04));[84,88,91,96,100].forEach((n,k)=>bell(e+1.4+k*.09,n,.03));
+   noise(e+2.2,1.2,.12,'highpass',4000,{to2:12000,rise:true,rs:.6})},
+  hit(place){init();if(!ctx)return;const t=ctx.currentTime+.02;kick(t,1);crash(t,place===1?.45:.35);timp(t,place===2?38:33,.55);v(t,place===2?26:21,1.6,{type:'sine',vol:.25,to:out});
+   if(place===3){brass(t,[57,61,64,69],1.8,.034);chord(t,[69,73,76],1.2,.025);[81,85,88,93].forEach((n,k)=>bell(t+.15+k*.1,n,.035))}
+   else if(place===2){brass(t,[62,66,69],.22,.034);kick(t+.25,.8);crash(t+.25,.3);brass(t+.25,[64,68,71,76],2.2,.036);chord(t+.25,[76,80,83],1.4,.025);[83,88,92,95,100].forEach((n,k)=>bell(t+.4+k*.09,n,.035))}
    else{[[0,[60,64,67,72]],[.2,[60,64,67,72]],[.4,[65,69,72,77]],[.75,[67,71,74,79,83]]].forEach(([d,ns],k)=>chord(t+d,ns,k===3?2.6:.35,.045));v(t+.75,36,2.4,{vol:.12,cut:500});crash(t+.75,.4)}},
   get on(){return on},
   get sty(){return sty},styles:()=>Object.entries(STY).map(([k,v])=>[k,v.name]),
@@ -467,7 +531,7 @@ function transition(){const key=role==='host'?'h'+G.ph+G.qi:role==='player'?'p'+
  if(host){M.whoosh();setTimeout(()=>M.slam(),300);app.classList.add('enter')}else app.classList.add('enter2')}
 
 const tm=(f,ms)=>TM.push(setTimeout(f,ms));
-const clearTM=()=>{TM.forEach(clearTimeout);TM=[]};
+const clearTM=()=>{TM.forEach(clearTimeout);TM=[];if(typeof clearFx==='function')clearFx()};
 const still=()=>false;
 function animRank(){
  const rk=$('#rk');if(!rk)return;const rows=[...rk.children];
@@ -489,15 +553,40 @@ function confetti(){
  c.innerHTML=Array.from({length:140},()=>`<i style="left:${Math.random()*100}%;background:${col[Math.floor(Math.random()*col.length)]};animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');
  document.body.appendChild(c);setTimeout(()=>c.remove(),7000);
 }
+function clearFx(){document.querySelectorAll('.spot,.fw,.cf,.blk,.sparkle').forEach(e=>e.remove())}
+function spot(pl,tease){
+ document.querySelectorAll('.spot').forEach(e=>e.remove());const p=ranked()[pl-1],d=document.createElement('div');
+ d.className=`spot p${pl}${tease?' tease':' hit'}`;
+ d.innerHTML=`<div class="beam"></div><div class="beam b2"></div><div class="sbox">${tease?`<em>${pl===1?'優勝は…':`第${pl}位は…`}</em>`:
+  `${pl===1?'<strong class="yusho">優勝</strong>':`<em>第${pl}位</em>`}${pl===1?'<i class="crown" aria-hidden="true">👑</i>':''}<div class="sav">${avatar(p?p.av:'',260)}</div><b>${p?esc(p.nick):'—'}</b><span>${p?p.score.toLocaleString()+'点':''}</span>`}</div>`;
+ document.body.appendChild(d);return d;
+}
+function spotOut(){document.querySelectorAll('.spot').forEach(e=>{e.classList.add('out');setTimeout(()=>e.remove(),650)})}
+function fireworks(n){
+ if(still())return;const w=document.createElement('div');w.className='fw';const col=['#ffd23f','#ff5fa2','#69d2e7','#b8f28c','#ffffff','#ff8a3d','#c9a7ff'];
+ w.innerHTML=Array.from({length:n},(_,k)=>{const c=col[k%col.length],dl=(k*.35+Math.random()*.2).toFixed(2);return `<p style="left:${10+Math.random()*80}%;top:${12+Math.random()*50}%">${Array.from({length:28},(_,j)=>`<i style="--c:${c};--a:${j*360/28}deg;--d:${110+Math.random()*90}px;animation-delay:${dl}s"></i>`).join('')}</p>`}).join('');
+ document.body.appendChild(w);setTimeout(()=>w.remove(),n*350+2500);
+}
+function sparkle(){if(still())return;const w=document.createElement('div');w.className='sparkle';w.innerHTML=Array.from({length:26},()=>`<i style="left:${Math.random()*96}%;top:${Math.random()*92}%;animation-delay:${(Math.random()*1.2).toFixed(2)}s">${Math.random()<.5?'✨':'⭐'}</i>`).join('');document.body.appendChild(w);setTimeout(()=>w.remove(),8000)}
 function finale(){
  clearTM();G.ph='end';G.fs=0;send();render();M.stop();
- tm(()=>M.roll(1.6),1800);
- tm(()=>{G.fs=1;applyFin(3);M.hit(3)},3500);
- tm(()=>M.roll(1),5100);
- tm(()=>{G.fs=2;applyFin(2);M.hit(2)},6200);
- tm(()=>M.roll(2.6),7600);
- tm(()=>{G.fs=3;applyFin(1);M.hit(1);confetti();send()},10300);
- tm(()=>{if(role==='host'&&G.ph==='end')M.loop('win')},13600);
+ // 3位
+ tm(()=>{spot(3,true);M.roll(2.6)},1500);
+ tm(()=>{G.fs=1;send();spot(3);M.hit(3);fireworks(2)},4200);
+ tm(()=>{spotOut();applyFin(3)},7200);
+ // 2位
+ tm(()=>{spot(2,true);M.roll(3)},8200);
+ tm(()=>{G.fs=2;send();spot(2);M.hit(2);fireworks(3)},11300);
+ tm(()=>{spotOut();applyFin(2)},14300);
+ // 優勝：暗転→心臓の音→長いドラムロール→ファンファーレ
+ tm(()=>{const b=document.createElement('div');b.className='blk';document.body.appendChild(b);void b.offsetWidth;b.classList.add('on');M.heart(3)},15000);
+ tm(()=>{spot(1,true);M.roll(4.5,true)},17200);
+ tm(()=>{document.querySelectorAll('.blk').forEach(e=>e.remove());const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),600);
+  G.fs=3;send();spot(1);M.champ();confetti();fireworks(6);sparkle()},21800);
+ tm(()=>{confetti();fireworks(5)},23600);
+ tm(()=>{confetti();fireworks(6)},25600);
+ tm(()=>{spotOut();applyFin(1);confetti()},29500);
+ tm(()=>{if(role==='host'&&G.ph==='end')M.loop('win')},30000);
 }
 function bgm(){if(role!=='host'){M.stop();return}({lobby:()=>M.loop('lobby'),q:()=>M.loop('q'),rank:()=>M.loop('rank')})[G.ph]?.()}
 let lastTick=99;
@@ -517,7 +606,9 @@ function state(){
  if(s.ph==='rev'||s.ph==='rank'||s.ph==='end'){
   const r=ranked();s.np=r.length;s.top=r.slice(0,3).map(p=>[p.nick,p.score]);s.res={};
   r.forEach((p,i)=>{s.res[p.key]=[p.gain,p.score,i+1,p.ok?1:0]});
+  if(s.ph==='end')s.top=r.slice(0,3).map(p=>[p.nick,p.score,p.av||'']);
  }
+ if(s.ph==='fin'){const r=ranked();s.fs=G.fs||0;s.top=[0,1,2].map(i=>r[i]&&(G.fs||0)>=NEED[i+1]?[r[i].nick,r[i].score,r[i].av||'']:0)}
  return s;
 }
 function send(){if(SOLO)return;if(!db||!hostOK||role!=='host')return;db.ref(R+'/state').set(state()).catch(e=>{netErr='送信できませんでした（PINを入れ直してください）';setConn()})}
@@ -613,18 +704,20 @@ function myRes(){return S&&S.res&&uid&&Array.isArray(S.res[uid])?S.res[uid]:null
 function vPlayer(){
  if(!db)return `<section class="result"><h1>つながっていません</h1><p class="lead">電波のよい場所で、QRコードからもう一度開いてください。</p><button class="sub" data-act="home">戻る</button></section>`;
  const who=`<p class="note who" style="color:#fff;opacity:.9">${avatar(av,32)}参加中：${esc(nick)}</p>`;
- if(!S||S.ph==='lobby')return `<section class="result pop"><h1>参加しました</h1><div class="avbig">${avatar(av,140)}</div><p class="lead">司会がスタートするまでお待ちください。</p>${who}<button class="sub" data-act="home">ニックネームを変える</button></section>`;
+ if(!S||S.ph==='lobby')return `<section class="result pop"><h1>参加しました</h1><div class="avbig">${avatar(av,140)}</div><p class="lead">司会がスタートするまでお待ちください。</p>${who}<button class="sub" data-act="home">ニックネームを変える</button><div class="pmus"><button type="button" class="${pm?'':'sub'}" data-act="pmus">${pm?'♪ 音楽：オン（タップで止める）':'♪ 音楽をつける'}</button></div></section>`;
  const ch=Array.isArray(S.ch)?S.ch:['','','',''],qi=Number(S.qi)+1,n=Number(S.n)||0;
  if(S.ph==='q'){
   if(myAns!=null)return `<section class="result pop"><h1>回答しました</h1><div class="tiles" style="max-width:420px;margin:16px auto">${tile(myAns,ch[myAns])}</div><p class="lead">締め切りを待っています…</p>${who}</section>`;
   return `<section><div class="bar"><span class="lead">第${qi}問 / ${n}</span><span class="timer" id="tm">${Math.ceil(pLeft())}</span></div><p class="lead" style="font-weight:800">${esc(S.q)}</p><div class="tiles pick">${ch.map((c,i)=>`<button class="tile t${i}" data-act="ans" data-i="${i}"><i>${L[i]}</i><span>${esc(c)}</span></button>`).join('')}</div>${who}</section>`;
  }
- if(S.ph==='fin')return `<section class="result pop"><h1>結果発表中</h1><p class="lead">スクリーンをご覧ください</p>${who}</section>`;
+ if(S.ph==='fin'){const tp=Array.isArray(S.top)?S.top:[];return `<section class="result pop"><h1>結果発表中！</h1><p class="lead">スクリーンをご覧ください</p><ul class="reveal">${[3,2,1].map(pl=>{const x=tp[pl-1];return x&&x[0]!=null?`<li>${pl===1?'👑 優勝':pl+'位'}　${avatar(String(x[2]||''),36)}${esc(String(x[0]))}</li>`:`<li class="q">${pl===1?'👑 優勝':pl+'位'}　？？？</li>`}).join('')}</ul>${who}</section>`}
  const r=myRes();
  if(S.ph==='rev'){const cor=Number(S.cor);return `<section class="result pop">${r?(r[3]?`<h1>正解！</h1><p class="big">+${Number(r[0])}</p>`:`<h1>${myAns==null?'時間切れ':'ざんねん'}</h1>`):'<h1>結果を待っています</h1>'}
   <p class="lead">正解は ${L[cor]??''}：${esc(ch[cor])}</p>${r?`<p class="lead">いま ${Number(r[2])}位 / ${Number(S.np)}人　${Number(r[1]).toLocaleString()}点</p>`:''}${who}</section>`}
  if(S.ph==='rank')return `<section class="result pop"><h1>${r?Number(r[2])+'位':'ランキング発表中'}</h1>${r?`<p class="lead">${Number(r[1]).toLocaleString()}点 / ${Number(S.np)}人中</p>`:''}<p class="lead">次の問題を待っています…</p>${who}</section>`;
- return `<section class="result pop"><h1>おつかれさまでした</h1>${r?`<p class="big">${Number(r[2])}位</p><p class="lead">${Number(r[1]).toLocaleString()}点 / ${Number(S.np)}人中</p>`:''}${who}</section>`;
+ const rk=r?Number(r[2]):0,tp=Array.isArray(S.top)?S.top:[],w=tp[0];
+ if(rk>=1&&rk<=3)return `<section class="result pop"><div class="prize p${rk}"><h1 style="margin:0">${rk===1?'👑 優勝！ 👑':rk+'位入賞！'}</h1><div class="avbig" style="margin:14px auto">${avatar(av,150)}</div><p class="big">${rk}位</p><p class="lead" style="color:inherit">${Number(r[1]).toLocaleString()}点 / ${Number(S.np)}人中</p><p class="lead" style="color:inherit;font-weight:800">${rk===1?'おめでとうございます！':'おめでとうございます！'}</p></div>${who}</section>`;
+ return `<section class="result pop"><h1>おつかれさまでした</h1>${w&&w[0]!=null?`<p class="lead">優勝は…</p><div class="winner">👑 ${avatar(String(w[2]||''),48)}${esc(String(w[0]))}さん</div>`:''}${r?`<p class="big">${rk}位</p><p class="lead">${Number(r[1]).toLocaleString()}点 / ${Number(S.np)}人中</p>`:''}${who}</section>`;
 }
 function pLeft(){return Math.max(0,((Number(S?.dl)||0)-now())/1000)}
 
@@ -641,6 +734,14 @@ function vEdit(){
 }
 
 let hostBack='home';
+let pm=store.get('bq.pmus',false),celebrated='';
+document.addEventListener('pointerdown',()=>{if(pm&&role==='player')M.init()},{passive:true});
+function playerFx(){
+ if(role!=='player'){return}
+ const ph=S?S.ph:'lobby';
+ if(pm&&ph==='lobby')M.loop('lobby');else if(ph!=='end')M.stop();
+ if(ph==='end'){const r=myRes(),key=String(S.ep)+'e';if(celebrated!==key){celebrated=key;const rk=r?Number(r[2]):0;confetti();if(rk===1){fireworks(4);setTimeout(confetti,1500);if(pm)M.champ()}else if(rk&&rk<=3&&pm)M.hit(rk)}}
+}
 function render(){
  document.body.dataset.ph=role==='host'?G.ph:role==='player'&&S?S.ph:'';
  transition();
@@ -648,6 +749,7 @@ function render(){
  app.innerHTML=role==='host'?vHost():role==='player'?vPlayer():role==='edit'?vEdit():vHome();
  if(role==='host'&&G.ph==='rank')animRank();
  if(role==='host'&&G.ph==='end')applyFin(0);
+ playerFx();
 }
 function setConn(){
  if(netErr){conn.textContent=netErr;return}
@@ -680,8 +782,9 @@ app.addEventListener('click',e=>{
  if(act==='host'||(act==='edit'&&role==='home')){if(hostOK){go(act);return}pendingAct=act;claim(($('#pin')?.value||'').trim(),act);return}
  else if(act==='solo')soloBegin();
  else if(act==='next')next();
- else if(act==='home'){if(role==='host'){clearTM();SOLO=false;role='home';M.stop();musUI()}else{role='home';if(db&&uid){const ref=db.ref(R+'/players/'+uid);ref.onDisconnect().cancel();ref.remove().catch(()=>{})}}render()}
+ else if(act==='home'){if(role==='host'){clearTM();SOLO=false;role='home';M.stop();musUI()}else{role='home';M.stop();if(db&&uid){const ref=db.ref(R+'/players/'+uid);ref.onDisconnect().cancel();ref.remove().catch(()=>{})}}render()}
  else if(act==='edit'){hostBack='host';role='edit';M.stop();musUI();render()}
+ else if(act==='pmus'){pm=!pm;store.set('bq.pmus',pm);if(pm){M.init();if(!M.on)M.toggle();M.loop('lobby')}else M.stop();render()}
  else if(act==='back'){role=hostBack;if(role==='host'){syncPlayers();send();M.init();bgm()}musUI();render()}
  else if(act==='ans'){if(!S||S.ph!=='q'||myAns!=null||pLeft()<=0)return;myAns=i;db.ref(R+'/players/'+uid+'/a').set({q:S.qi,c:i,e:S.ep,at:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});render()}
  else if(act==='add'){Q.push({q:'',c:['','','',''],a:0,t:20});saveQ();render();const t=app.querySelectorAll('textarea[data-f=q]');t[t.length-1]?.focus()}
