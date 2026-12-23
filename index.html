@@ -797,7 +797,7 @@ app.addEventListener('click',e=>{
  else if(act==='del'){Q.splice(i,1);saveQ();render()}
  else if(act==='up'&&i>0){[Q[i-1],Q[i]]=[Q[i],Q[i-1]];saveQ();render()}
  else if(act==='down'&&i<Q.length-1){[Q[i+1],Q[i]]=[Q[i],Q[i+1]];saveQ();render()}
- else if(act==='copy'){const t=$('#io').value;navigator.clipboard?.writeText(t).then(()=>{$('#iomsg').textContent='コピーしました'},()=>{$('#io').select();$('#iomsg').textContent='選択しました。Ctrl+Cでコピーしてください'})}
+ else if(act==='copy'){ioNow();const t=$('#io').value;navigator.clipboard?.writeText(t).then(()=>{$('#iomsg').textContent='コピーしました'},()=>{$('#io').select();$('#iomsg').textContent='選択しました。Ctrl+Cでコピーしてください'})}
  else if(act==='import'){try{const v=JSON.parse($('#io').value);if(!valid(v))throw 0;Q=v;saveQ();render();$('#iomsg').textContent=`${Q.length}問を読み込みました`}catch(err){$('#iomsg').textContent='読み込めませんでした。書き出した文字をそのまま貼ってください'}}
  else if(act==='reset'){if(!confirmReset){confirmReset=true;render();return}confirmReset=false;Q=JSON.parse(JSON.stringify(SAMPLE));saveQ();render()}
 });
@@ -818,12 +818,17 @@ app.addEventListener('change',e=>{
  const m=$('#imsg'+i);if(m)m.textContent='読み込み中…';
  shrink(f).then(d=>{Q[i].img=d;saveQ();render()},()=>{if(m)m.textContent='この写真は読み込めませんでした（JPEG・PNGを選んでください）'});
 });
+// 書き出し欄は写真も含む長い文字列なので、1文字ごとに書き直さず、入力が止まってから更新する
+let ioT=0;
+const ioNow=()=>{if(!ioT)return;clearTimeout(ioT);ioT=0;const io=$('#io');if(io)io.value=JSON.stringify(Q)};
+const ioLater=()=>{clearTimeout(ioT);ioT=setTimeout(ioNow,800)};
+app.addEventListener('focusin',e=>{if(e.target.id==='io')ioNow()});
 function onField(e){
  const el=e.target,f=el.dataset.f;if(!f)return;const i=Number(el.dataset.i);if(!Q[i])return;
  if(f==='q')Q[i].q=el.value;else if(f==='c')Q[i].c[Number(el.dataset.j)]=el.value;else if(f==='a'){Q[i].a=Number(el.value);delete Q[i].all;const b=app.querySelector(`[data-f=all][data-i="${i}"]`);if(b)b.checked=false}
  else if(f==='all'){if(el.checked)Q[i].all=true;else delete Q[i].all;app.querySelectorAll(`[data-f=a][data-i="${i}"]`).forEach(x=>{x.checked=!el.checked&&Number(x.value)===Q[i].a})}
  else if(f==='t')Q[i].t=Number(el.value);
- saveQ();const io=$('#io');if(io)io.value=JSON.stringify(Q);
+ saveQ();ioLater();
 }
 app.addEventListener('input',onField);app.addEventListener('change',onField);
 document.addEventListener('keydown',e=>{
