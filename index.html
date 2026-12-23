@@ -62,7 +62,7 @@ p{margin:0 0 12px}
 .ok{outline:6px solid var(--gold);outline-offset:-6px}
 .rv .tile{animation:sus .32s 2.1s ease-in-out 11 alternate}@keyframes sus{from{transform:scale(1) rotate(-1deg)}to{transform:scale(1.04) rotate(1deg)}}
 .rv .dim{animation:sus .32s 2.1s ease-in-out 11 alternate,dimin 5.6s steps(1,end) both}@keyframes dimin{from{opacity:1}to{opacity:.32}}
-.rv .ok{animation:sus .32s 2.1s ease-in-out 11 alternate,okin 5.6s steps(1,end) both,okpop .7s 5.6s cubic-bezier(.3,1.8,.5,1) both}@keyframes okpop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1.03)}}@keyframes okin{from{outline-color:transparent}to{outline-color:var(--gold)}}
+.rv .ok{animation:sus .32s 2.1s ease-in-out 11 alternate,okin 5.6s steps(1,end) both,okpop .7s 5.6s cubic-bezier(.3,1.8,.5,1) forwards}@keyframes okpop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1.03)}}@keyframes okin{from{outline-color:transparent}to{outline-color:var(--gold)}}
 .rvl,.rv .cnt,.rv .fill{animation:dimin2 5.6s steps(1,end) both}.susl{font-size:1.5em;font-weight:900;color:#ffd23f;display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;animation:susl 5.6s steps(1,end) both,blink .5s 2.1s ease-in-out 7 alternate}@keyframes susl{from{max-width:20em}to{max-width:0}}@keyframes blink{from{opacity:1}to{opacity:.35}}@keyframes dimin2{from{visibility:hidden}to{visibility:visible}}
 .pick .tile{min-height:clamp(110px,22vh,200px);font-size:clamp(18px,4.6vw,30px)}
 .picked{outline:6px solid #fff;outline-offset:-6px}
@@ -190,9 +190,53 @@ body{background:transparent}
 .avs{margin:0 0 10px}.avk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.avk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:0;background:var(--line);color:var(--cink);border:3px solid transparent;font-size:12px;line-height:1.2}.avk button.on{border-color:#ffd23f;background:#fff4c2}.avs .avk .av{width:56px;height:56px}.avs .avk small{font-size:9px;opacity:.75;white-space:normal;text-align:center;letter-spacing:-.03em}.avo{display:flex;flex-wrap:wrap;gap:6px}.avo button{flex:none;display:flex;align-items:center;gap:4px;padding:4px 10px 4px 4px;min-height:40px;font-size:13px;background:var(--line);color:var(--cink);border:3px solid transparent}.avs button.on{border-color:#ffd23f;background:#fff4c2}.avs .av{width:30px;height:30px;flex:none;background:#fff;border-radius:50%}img.av{background:#fff;border-radius:50%;object-fit:cover;display:inline-block}.avs button{white-space:nowrap}
 .avbig,#avp{aspect-ratio:1/1;display:grid;place-items:center;justify-self:center;width:max-content;margin:0 auto;padding:8px;border-radius:50%;background:radial-gradient(circle,#fff 55%,#fff1c2);border:5px solid #ffd23f;box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .avc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.avc button{padding:8px 4px;min-height:40px;font-size:clamp(12px,3.4vw,14px);letter-spacing:0;white-space:nowrap;background:var(--line);color:var(--cink)}
+.avc button{padding:8px 4px;min-height:40px;font-size:clamp(12px,3.4vw,14px);letter-spacing:0;line-height:1.25;word-break:auto-phrase;background:var(--line);color:var(--cink)}
+.avlob{max-width:440px;margin:14px auto 16px;padding:14px}.avlob h2{font-size:16px;margin:0 0 10px}
 .who{display:inline-flex;align-items:center;gap:8px}
 .pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+/* 全部正解の問題の発表 */
+.allfx{position:fixed;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none;overflow:hidden;background:radial-gradient(circle,#ffd23f,#e2462c 75%);animation:spin_in .15s both,spin_out .5s 3s ease-in forwards}
+.allfx::before{content:'';position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(rgba(255,255,255,.3) 0 9deg,transparent 9deg 18deg);animation:spin 9s linear infinite}
+.allfx p{position:relative;margin:0;display:flex;white-space:nowrap;font-size:min(19vw,60vh);line-height:1.1;font-weight:900;color:#fff;-webkit-text-stroke:.09em #1b1b2f;paint-order:stroke fill;text-shadow:.05em .06em 0 #1b1b2f}
+.allfx b{animation:spop .5s calc(var(--i)*.09s) cubic-bezier(.2,1.6,.4,1) both,allhop .45s calc(.9s + var(--i)*.09s) ease-in-out infinite alternate}
+@keyframes allhop{from{transform:none}to{transform:translateY(-.12em) rotate(3deg)}}
+/* 司会のPC・スクリーン：1画面にぴったり収める（--u は16:9の枠の幅の1%） */
+@media(min-width:900px) and (min-height:480px){
+[data-role=host]{--u:min(1vw,1.7778vh);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+[data-role=host] .top{flex:none;padding-block:6px}
+[data-role=host] main{flex:1;min-height:0;width:100%;max-width:none;padding:calc(1.2*var(--u)) 3vw}
+[data-role=host] main>section{height:100%;display:flex;flex-direction:column}
+[data-role=host] main>section>*{flex:none}
+[data-role=host] h1{font-size:calc(3.6*var(--u))}
+[data-role=host] .lead{font-size:calc(1.7*var(--u))}
+[data-role=host] main button{font-size:calc(1.25*var(--u));min-height:calc(3*var(--u));padding:calc(.4*var(--u)) calc(1.6*var(--u))}
+[data-role=host] main .row{margin-top:calc(1*var(--u))!important}
+[data-role=host] .bar{margin-bottom:calc(.8*var(--u));min-height:calc(5*var(--u))}
+[data-role=host] .timer{width:calc(6*var(--u));font-size:calc(3*var(--u))}
+[data-role=host] .ans b{font-size:calc(2.8*var(--u))}[data-role=host] .ans small{font-size:calc(1.4*var(--u))}
+[data-role=host] .abar{margin:0 0 calc(.8*var(--u))}
+[data-role=host] .qtext{font-size:calc(3.1*var(--u));padding:calc(1.1*var(--u)) calc(2*var(--u));margin-bottom:calc(1*var(--u));text-align:center;text-wrap:balance}
+[data-role=host] main>section>.qimg{flex:1 1 0;min-height:0;max-height:none;width:auto;align-self:center;background:none;margin-bottom:calc(1*var(--u))}
+[data-role=host] .tiles{gap:calc(.9*var(--u))}
+[data-role=host] .tile{font-size:calc(2.5*var(--u));word-break:auto-phrase;min-height:calc(7*var(--u));padding:calc(.8*var(--u)) calc(1.8*var(--u))}
+[data-role=host] section:not(:has(.qimg))>.tiles{flex:1 1 0;min-height:0}[data-role=host] section:not(:has(.qimg)) .tile{font-size:calc(3.2*var(--u))}
+[data-role=host] main>.lobby{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+[data-role=host] .lobby>div:first-child{display:flex;flex-direction:column;min-height:0}[data-role=host] .lobby>div:first-child>*{flex:none}
+[data-role=host] .lobby .big{font-size:calc(7*var(--u))}
+[data-role=host] .lobby .chips{flex:1 1 0;min-height:0;overflow-y:auto;align-content:flex-start;font-size:calc(1.3*var(--u));margin:calc(1*var(--u)) 0 0}
+[data-role=host] .qr{width:calc(34*var(--u));align-self:center}
+[data-role=host] .rank{gap:calc(.9*var(--u));margin:0}
+[data-role=host] .rank div{font-size:calc(2.2*var(--u));padding:calc(.7*var(--u)) calc(1.6*var(--u))}
+[data-role=host] #rk{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,calc(8*var(--u)));align-content:center}
+[data-role=host] #rk .av{width:calc(5*var(--u));height:calc(5*var(--u))}
+[data-role=host] #rk+button{align-self:flex-start;margin-top:calc(1*var(--u))}
+[data-role=host] section:has(#rest){display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1.5fr) minmax(0,1fr);column-gap:calc(2*var(--u))}
+[data-role=host] section:has(#rest)>h1,[data-role=host] section:has(#rest)>.row{grid-column:1/-1}
+[data-role=host] .podium{margin:0;min-height:0;height:100%}[data-role=host] .podium em{font-size:calc(3*var(--u))}[data-role=host] .podium span{font-size:calc(1.8*var(--u))}
+[data-role=host] .podium .av{width:calc(8*var(--u));height:calc(8*var(--u))}
+[data-role=host] .podium div:nth-child(1){height:78%}[data-role=host] .podium div:nth-child(2){height:100%}[data-role=host] .podium div:nth-child(3){height:70%}
+[data-role=host] #rest{align-content:end;gap:calc(.6*var(--u))}[data-role=host] #rest div{font-size:calc(1.5*var(--u));padding:calc(.4*var(--u)) calc(1*var(--u))}
+}
 </style>
 </head>
 <body>
@@ -518,7 +562,8 @@ function dbRand(si,raw){const v=DBS[si].sl.map((_,j)=>{const L=dbList(si,j);retu
 function avStyles(){const d=dbParse(av),c=chParse(av),cur=c?'c'+c.k:d?String(d.si):(-1)+'';
  return `<div class="avk">${CH.map((x,k)=>`<button type="button" data-act="avs" data-s="c${k}" class="${'c'+k===cur?'on':''}">${chImg(k,0,56)}<b>${x.n}</b><small>${x.b}</small></button>`).join('')}</div><div class="avo">${[['-1','いつもの',avatar('00000',30)],...DBS.map((x,i)=>[String(i),x.n,avatar(dbCode(i,DBS[i].sl.map(()=>0)),30)])].map(([i,n,img])=>`<button type="button" data-act="avs" data-s="${i}" class="${i===cur?'on':''}">${img}${n}</button>`).join('')}</div>`}
 function avBtns(){const c=chParse(av);if(c)return CH[c.k].f.length>1?'<button type="button" data-act="av" data-i="0">ポーズをかえる</button>'+(chHat(c.k,c.p)?'<button type="button" data-act="av" data-i="1">帽子の色をかえる</button>':'')+'<button type="button" data-act="avr">おまかせ</button>':'';const d=dbParse(av),ls=d?DBS[d.si].sl.map(x=>x[0]):AVL;return ls.map((l,i)=>`<button type="button" data-act="av" data-i="${i}">${l}をかえる</button>`).join('')+'<button type="button" data-act="avr">おまかせ</button>'}
-function updAv(){const p=$('#avp');if(p)p.innerHTML=avatar(av,84);const c=$('#joinf .avc');if(c)c.innerHTML=avBtns();const t=$('#avs');if(t)t.innerHTML=avStyles()}
+function avEdit(){return `<div class="avs" id="avs">${avStyles()}</div><div class="avb"><div id="avp">${avatar(av,84)}</div><div class="avc">${avBtns()}</div></div>`}
+function updAv(){const p=$('#avp');if(p)p.innerHTML=avatar(av,84);const c=$('.avc');if(c)c.innerHTML=avBtns();const t=$('#avs');if(t)t.innerHTML=avStyles()}
 window.addEventListener('load',()=>{if(window.DB){avCache.clear();if(role==='home')updAv();else render()}});
 let av=store.get('bq.av2',null);if(typeof av!=='string')av=AVN.map(n=>Math.floor(Math.random()*n).toString(36)).join('');
 let prevRank=new Map(),TM=[],lastCnt=0,lastKey='';
@@ -556,7 +601,7 @@ function confetti(){
  c.innerHTML=Array.from({length:140},()=>`<i style="left:${Math.random()*100}%;background:${col[Math.floor(Math.random()*col.length)]};animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');
  document.body.appendChild(c);setTimeout(()=>c.remove(),7000);
 }
-function clearFx(){document.querySelectorAll('.spot,.fw,.cf,.blk,.sparkle').forEach(e=>e.remove())}
+function clearFx(){document.querySelectorAll('.spot,.fw,.cf,.blk,.sparkle,.allfx').forEach(e=>e.remove())}
 function spot(pl,tease){
  document.querySelectorAll('.spot').forEach(e=>e.remove());const p=ranked()[pl-1],d=document.createElement('div');
  d.className=`spot p${pl}${tease?' tease':' hit'}`;
@@ -640,12 +685,14 @@ function startQ(i){
  G.ph='q';G.qi=i;lastTick=99;G.lim=Number(Q[i].t)||20;G.t0=now()+2000;G.qAt=Date.now();A.clear();P.forEach(p=>{p.gain=0;p.ok=null});
  syncPlayers();bgm();send();render();cpuPlan();
 }
+// 全部正解の問題：発表の瞬間に、画面いっぱいの「全部正解！」を約3.5秒出す
+function allFx(){const w=document.createElement('div');w.className='allfx';w.innerHTML='<p>'+[...'全部正解！'].map((c,i)=>`<b style="--i:${i}">${c}</b>`).join('')+'</p>';document.body.appendChild(w);confetti();fireworks(4);tm(()=>w.remove(),3500)}
 function reveal(){
  if(G.ph!=='q')return;
  syncPlayers();
  const q=Q[G.qi];G.ph='rev';G.revAt=Date.now();M.rev();
  P.forEach((p,key)=>{const a=A.get(key);p.ok=!!a&&isOK(q,a.c);p.gain=p.ok?Math.max(500,Math.round(1000-500*a.ms/(G.lim*1000))):0;p.score+=p.gain});
- render();tm(()=>send(),5600);
+ render();tm(()=>{send();if(q.all)allFx()},5600);
 }
 const CPU=[['ロボ太','3a1k2'],['ロボ子','b7e04'],['ロボ吉','6c3b9']];
 function soloBegin(){clearTM();SOLO=true;prevRank=new Map();G={ph:'lobby',fs:0,qi:-1,t0:0,lim:20,ep:now()};P.clear();A.clear();role='host';
@@ -670,7 +717,7 @@ function vHome(){
  <h1>忘年会クイズ大会</h1><p class="lead">スマホで4択に答える早押しクイズ。早く正解するほど高得点です。</p>
  <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="rotate(-6 200 150)"><rect x="40" y="40" width="150" height="100" rx="22" fill="var(--a)"/><rect x="210" y="40" width="150" height="100" rx="22" fill="var(--b)"/><rect x="40" y="160" width="150" height="100" rx="22" fill="var(--c)"/><rect x="210" y="160" width="150" height="100" rx="22" fill="var(--d)"/><g fill="#fff" font-family="M PLUS Rounded 1c,sans-serif" font-weight="800" font-size="56" text-anchor="middle"><text x="115" y="110">A</text><text x="285" y="110">B</text><text x="115" y="230">C</text><text x="285" y="230">D</text></g><rect x="40" y="40" width="150" height="100" rx="22" fill="none" stroke="var(--gold)" stroke-width="8"/></g><g fill="var(--gold)"><circle cx="30" cy="30" r="7"/><circle cx="378" cy="62" r="5"/><circle cx="370" cy="268" r="8"/><circle cx="22" cy="250" r="5"/><rect x="190" y="8" width="14" height="6" rx="3" transform="rotate(30 197 11)"/><rect x="200" y="284" width="14" height="6" rx="3" transform="rotate(-20 207 287)"/></g></svg>
  </div><div class="cards">
- <form class="card" id="joinf"><h2>参加する</h2><p class="note">キャラクターとニックネームは画面のランキングに出ます。</p><div class="avs" id="avs">${avStyles()}</div><div class="avb"><div id="avp">${avatar(av,84)}</div><div class="avc">${avBtns()}</div></div><div class="row"><input id="nick" maxlength="12" placeholder="ニックネーム（12文字まで）" value="${esc(nick)}" autocomplete="nickname"><button>参加する</button></div></form>
+ <form class="card" id="joinf"><h2>参加する</h2><p class="note">キャラクターとニックネームは画面のランキングに出ます。</p>${avEdit()}<div class="row"><input id="nick" maxlength="12" placeholder="ニックネーム（12文字まで）" value="${esc(nick)}" autocomplete="nickname"><button>参加する</button></div></form>
  ${host}</div></section>`;
 }
 
@@ -707,7 +754,7 @@ function myRes(){return S&&S.res&&uid&&Array.isArray(S.res[uid])?S.res[uid]:null
 function vPlayer(){
  if(!db)return `<section class="result"><h1>つながっていません</h1><p class="lead">電波のよい場所で、QRコードからもう一度開いてください。</p><button class="sub" data-act="home">戻る</button></section>`;
  const who=`<p class="note who" style="color:#fff;opacity:.9">${avatar(av,32)}参加中：${esc(nick)}</p>`;
- if(!S||S.ph==='lobby')return `<section class="result pop"><h1>参加しました</h1><div class="avbig">${avatar(av,140)}</div><p class="lead">司会がスタートするまでお待ちください。</p>${who}<button class="sub" data-act="home">ニックネームを変える</button><div class="pmus"><button type="button" class="${pm?'':'sub'}" data-act="pmus">${pm?'♪ 音楽：オン（タップで止める）':'♪ 音楽をつける'}</button></div></section>`;
+ if(!S||S.ph==='lobby')return `<section class="result pop"><h1>参加しました</h1><p class="lead">司会がスタートするまでお待ちください。</p><p class="note" style="color:#fff;opacity:.9">参加中：${esc(nick)}</p><div class="card avlob"><h2>待ち時間にキャラを変えよう</h2>${avEdit()}</div><button class="sub" data-act="home">ニックネームを変える</button><div class="pmus"><button type="button" class="${pm?'':'sub'}" data-act="pmus">${pm?'♪ 音楽：オン（タップで止める）':'♪ 音楽をつける'}</button></div></section>`;
  const ch=Array.isArray(S.ch)?S.ch:['','','',''],qi=Number(S.qi)+1,n=Number(S.n)||0;
  if(S.ph==='q'){
   if(myAns!=null)return `<section class="result pop"><h1>回答しました</h1><div class="tiles" style="max-width:420px;margin:16px auto">${tile(myAns,ch[myAns])}</div><p class="lead">締め切りを待っています…</p>${who}</section>`;
@@ -748,6 +795,7 @@ function playerFx(){
  if(ph==='end'){const r=myRes(),key=String(S.ep)+'e';if(celebrated!==key){celebrated=key;const rk=r?Number(r[2]):0;confetti();if(rk===1){fireworks(4);setTimeout(confetti,1500);if(pm)M.champ()}else if(rk&&rk<=3&&pm)M.hit(rk)}}
 }
 function render(){
+ document.body.dataset.role=role;
  document.body.dataset.ph=role==='host'?G.ph:role==='player'&&S?S.ph:'';
  transition();
  if(role==='host'&&G.ph==='q')lastCnt=A.size;
@@ -761,6 +809,9 @@ function setConn(){
  if(!cfgOK()){conn.textContent='スマホ接続なし（Firebase未設定）';return}
  conn.textContent=online?(role==='host'?`つながっています（${present().length}人）`:'つながっています'):'接続を待っています…';
 }
+// 待ち画面でキャラを変えたとき、連打をまとめてから司会の画面へ送る
+let avT=0;
+function avSend(){clearTimeout(avT);avT=setTimeout(()=>{if(role==='player')joinWrite()},400)}
 function joinWrite(){
  if(!db||!uid||!nick)return;const ref=db.ref(R+'/players/'+uid);
  ref.onDisconnect().update({on:false});ref.update({nick,av,on:true}).catch(()=>{netErr='参加できませんでした';setConn()});
@@ -783,7 +834,7 @@ app.addEventListener('click',e=>{
   else if(c){const n=CH[c.k].f.length;let p=c.p,h=c.h;if(act==='av'){if(i===1)h=(h+1)%HATS.length;else p=(p+1)%n}else{p=Math.floor(Math.random()*n);h=Math.floor(Math.random()*HATS.length)}av=chCode(c.k,p,chHat(c.k,p)?h:0)}
   else if(d){if(act==='av'){const L=dbList(d.si,i);d.v[i]=(d.v[i]+1)%L.length}else d.v=dbRand(d.si,true);av=dbCode(d.si,d.v)}
   else{const p=avParse(av);if(act==='av')p[i]=(p[i]+1)%AVN[i];else AVN.forEach((n,k)=>p[k]=Math.floor(Math.random()*n));av=p.map(x=>x.toString(36)).join('')}
-  store.set('bq.av2',av);updAv();return}
+  store.set('bq.av2',av);updAv();if(role==='player')avSend();return}
  if(act==='host'||(act==='edit'&&role==='home')){if(hostOK){go(act);return}pendingAct=act;claim(($('#pin')?.value||'').trim(),act);return}
  else if(act==='solo')soloBegin();
  else if(act==='next')next();
