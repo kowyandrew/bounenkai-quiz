@@ -190,7 +190,7 @@ body{background:transparent}
 .avs{margin:0 0 10px}.avk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.avk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:0;background:var(--line);color:var(--cink);border:3px solid transparent;font-size:12px;line-height:1.2}.avk button.on{border-color:#ffd23f;background:#fff4c2}.avs .avk .av{width:56px;height:56px}.avs .avk small{font-size:9px;opacity:.75;white-space:normal;text-align:center;letter-spacing:-.03em}.avo{display:flex;flex-wrap:wrap;gap:6px}.avo button{flex:none;display:flex;align-items:center;gap:4px;padding:4px 10px 4px 4px;min-height:40px;font-size:13px;background:var(--line);color:var(--cink);border:3px solid transparent}.avs button.on{border-color:#ffd23f;background:#fff4c2}.avs .av{width:30px;height:30px;flex:none;background:#fff;border-radius:50%}img.av{background:#fff;border-radius:50%;object-fit:cover;display:inline-block}.avs button{white-space:nowrap}
 .avbig,#avp{aspect-ratio:1/1;display:grid;place-items:center;justify-self:center;width:max-content;margin:0 auto;padding:8px;border-radius:50%;background:radial-gradient(circle,#fff 55%,#fff1c2);border:5px solid #ffd23f;box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .avc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.avc button{padding:8px 4px;min-height:40px;font-size:clamp(12px,3.4vw,14px);letter-spacing:0;white-space:nowrap;background:var(--line);color:var(--cink)}
+.avc button{padding:8px 4px;min-height:40px;font-size:clamp(12px,3.4vw,14px);letter-spacing:0;line-height:1.25;word-break:auto-phrase;background:var(--line);color:var(--cink)}
 .avlob{max-width:440px;margin:14px auto 16px;padding:14px}.avlob h2{font-size:16px;margin:0 0 10px}
 .who{display:inline-flex;align-items:center;gap:8px}
 .pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
@@ -709,7 +709,7 @@ function myRes(){return S&&S.res&&uid&&Array.isArray(S.res[uid])?S.res[uid]:null
 function vPlayer(){
  if(!db)return `<section class="result"><h1>つながっていません</h1><p class="lead">電波のよい場所で、QRコードからもう一度開いてください。</p><button class="sub" data-act="home">戻る</button></section>`;
  const who=`<p class="note who" style="color:#fff;opacity:.9">${avatar(av,32)}参加中：${esc(nick)}</p>`;
- if(!S||S.ph==='lobby')return `<section class="result pop"><h1>参加しました</h1><p class="lead">司会がスタートするまでお待ちください。</p><p class="note" style="color:#fff;opacity:.9">参加中：${esc(nick)}</p><div class="card avlob"><h2>待っているあいだにキャラを変えられます</h2>${avEdit()}</div><button class="sub" data-act="home">ニックネームを変える</button><div class="pmus"><button type="button" class="${pm?'':'sub'}" data-act="pmus">${pm?'♪ 音楽：オン（タップで止める）':'♪ 音楽をつける'}</button></div></section>`;
+ if(!S||S.ph==='lobby')return `<section class="result pop"><h1>参加しました</h1><p class="lead">司会がスタートするまでお待ちください。</p><p class="note" style="color:#fff;opacity:.9">参加中：${esc(nick)}</p><div class="card avlob"><h2>待ち時間にキャラを変えよう</h2>${avEdit()}</div><button class="sub" data-act="home">ニックネームを変える</button><div class="pmus"><button type="button" class="${pm?'':'sub'}" data-act="pmus">${pm?'♪ 音楽：オン（タップで止める）':'♪ 音楽をつける'}</button></div></section>`;
  const ch=Array.isArray(S.ch)?S.ch:['','','',''],qi=Number(S.qi)+1,n=Number(S.n)||0;
  if(S.ph==='q'){
   if(myAns!=null)return `<section class="result pop"><h1>回答しました</h1><div class="tiles" style="max-width:420px;margin:16px auto">${tile(myAns,ch[myAns])}</div><p class="lead">締め切りを待っています…</p>${who}</section>`;
