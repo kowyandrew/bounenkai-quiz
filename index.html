@@ -80,6 +80,7 @@ p{margin:0 0 12px}
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 .choices label{display:flex;gap:8px;align-items:center}
 .choices input[type=radio]{width:24px;height:24px;flex:none;accent-color:var(--a)}
+.allok{display:flex;gap:8px;align-items:center;font-weight:700;margin:4px 0}.allok input{width:22px;height:22px;flex:none;accent-color:var(--d)}
 .choices i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
 .edit .tools button{padding:8px 14px}
 .edit textarea{min-height:64px}
@@ -235,7 +236,9 @@ const SAMPLE=[
  {q:'毎年夏に行われる、茂原市の大きなお祭りは？',c:['茂原七夕まつり','茂原ねぶた祭','茂原阿波おどり','茂原よさこい祭'],a:0,t:20}
 ];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const valid=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x.q==='string'&&Array.isArray(x.c)&&x.c.length===4&&x.c.every(s=>typeof s==='string')&&[0,1,2,3].includes(x.a)&&(x.img==null||(typeof x.img==='string'&&x.img.startsWith('data:image/'))));
+const valid=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x.q==='string'&&Array.isArray(x.c)&&x.c.length===4&&x.c.every(s=>typeof s==='string')&&[0,1,2,3].includes(x.a)&&(x.all==null||typeof x.all==='boolean')&&(x.img==null||(typeof x.img==='string'&&x.img.startsWith('data:image/'))));
+// 正解の判定。all が true の問題は、どれを選んでも正解（a は all を外したときの正解として残す）
+const isOK=(q,i)=>q.all===true||i===q.a;
 let Q=store.get('bq.questions',null);if(!valid(Q))Q=JSON.parse(JSON.stringify(SAMPLE));
 let qT=0;
 const saveQ=()=>{store.set('bq.questions',Q);if(db&&hostOK){clearTimeout(qT);qT=setTimeout(()=>db.ref(R+'/quiz').set(Q).catch(()=>{}),600)}};
@@ -602,7 +605,7 @@ function state(){
  const q=Q[G.qi],s={ph:G.ph==='end'&&G.fs<3?'fin':G.ph,ep:G.ep,qi:G.qi,n:Q.length};
  if(q&&G.ph!=='lobby'){s.q=q.q;s.ch=q.c}
  if(G.ph==='q'){s.dl=G.t0+G.lim*1000;s.lim=G.lim}
- if(G.ph==='rev'){s.cor=q.a;s.dist=dist()}
+ if(G.ph==='rev'){s.cor=q.a;if(q.all)s.all=1;s.dist=dist()}
  if(s.ph==='rev'||s.ph==='rank'||s.ph==='end'){
   const r=ranked();s.np=r.length;s.top=r.slice(0,3).map(p=>[p.nick,p.score]);s.res={};
   r.forEach((p,i)=>{s.res[p.key]=[p.gain,p.score,i+1,p.ok?1:0]});
@@ -611,7 +614,7 @@ function state(){
  if(s.ph==='fin'){const r=ranked();s.fs=G.fs||0;s.top=[0,1,2].map(i=>r[i]&&(G.fs||0)>=NEED[i+1]?[r[i].nick,r[i].score,r[i].av||'']:0)}
  return s;
 }
-function send(){if(SOLO)return;if(!db||!hostOK||role!=='host')return;db.ref(R+'/state').set(state()).catch(e=>{netErr='送信できませんでした（PINを入れ直してください）';setConn()})}
+function send(){if(SOLO)return;if(!db||!hostOK||role!=='host')return;const s=state(),ref=db.ref(R+'/state');ref.set(s).catch(e=>{if(!s.all)throw e;delete s.all;return ref.set(s)}).catch(e=>{netErr='送信できませんでした（PINを入れ直してください）';setConn()})}
 
 function syncPlayers(){
  if(SOLO)return;
@@ -641,7 +644,7 @@ function reveal(){
  if(G.ph!=='q')return;
  syncPlayers();
  const q=Q[G.qi];G.ph='rev';G.revAt=Date.now();M.rev();
- P.forEach((p,key)=>{const a=A.get(key);p.ok=!!a&&a.c===q.a;p.gain=p.ok?Math.max(500,Math.round(1000-500*a.ms/(G.lim*1000))):0;p.score+=p.gain});
+ P.forEach((p,key)=>{const a=A.get(key);p.ok=!!a&&isOK(q,a.c);p.gain=p.ok?Math.max(500,Math.round(1000-500*a.ms/(G.lim*1000))):0;p.score+=p.gain});
  render();tm(()=>send(),5600);
 }
 const CPU=[['ロボ太','3a1k2'],['ロボ子','b7e04'],['ロボ吉','6c3b9']];
@@ -649,7 +652,7 @@ function soloBegin(){clearTM();SOLO=true;prevRank=new Map();G={ph:'lobby',fs:0,q
  P.set('me',{key:'me',nick:nick||'あなた',av,score:0,gain:0,ok:null});CPU.forEach(([n,a],k)=>P.set('cpu'+k,{key:'cpu'+k,nick:n,av:a,score:0,gain:0,ok:null}));
  M.init();musUI();startQ(0)}
 function cpuPlan(){if(!SOLO)return;const q=Q[G.qi],qi=G.qi;CPU.forEach((_,k)=>{const key='cpu'+k,ms=(1.5+Math.random()*G.lim*.75)*1000;
- tm(()=>{if(G.ph!=='q'||G.qi!==qi||A.has(key))return;const ok=Math.random()<[.75,.55,.4][k];let c=q.a;if(!ok){const w=[0,1,2,3].filter(x=>x!==q.a&&x<q.c.length);c=w[Math.floor(Math.random()*w.length)]}A.set(key,{c,ms:now()-G.t0});updCnt()},ms)})}
+ tm(()=>{if(G.ph!=='q'||G.qi!==qi||A.has(key))return;const ok=!q.all&&Math.random()<[.75,.55,.4][k];let c=q.a;if(!ok){const w=[0,1,2,3].filter(x=>(q.all||x!==q.a)&&x<q.c.length);c=w[Math.floor(Math.random()*w.length)]}A.set(key,{c,ms:now()-G.t0});updCnt()},ms)})}
 function hostBegin(){SOLO=false;clearTM();prevRank=new Map();G={ph:'lobby',fs:0,qi:-1,t0:0,lim:20,ep:now()};P.clear();A.clear();role='host';M.init();bgm();musUI();listenPlayers();syncPlayers();send();render()}
 function listenPlayers(){if(!db||plRef)return;plRef=db.ref(R+'/players');plRef.on('value',s=>{PL=s.val()||{};onPlayers()},()=>{})}
 function claim(pin,act){
@@ -687,8 +690,8 @@ function vHost(){
  if(G.ph==='q')return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${Q.length}</span><span class="ans" id="cnt"><b>${A.size}</b><small>/ ${ps.length}人が回答</small></span><span class="timer" id="tm">${Math.ceil(leftSec())}</span></div>
  <div class="abar"><i id="abar" style="width:${ps.length?A.size/ps.length*100:0}%"></i></div><div class="qtext pop">${esc(q.q)}</div>${q.img?`<img class="qimg pop" src="${esc(q.img)}" alt="">`:''}<div class="tiles">${q.c.map((c,i)=>tile(i,c)).join('')}</div>
  ${SOLO?`<p class="lead solo">${A.has('me')?'回答しました。みんなの回答を待っています…':'答えのボタンを押してください（早いほど高得点）'}</p>`:''}<div class="row" style="margin-top:16px"><button data-act="next">締め切る</button></div></section>`;
- if(G.ph==='rev'){const d=dist(),t=Math.max(1,A.size);return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${Q.length}　<span class="susl">正解は……</span><span class="rvl">正解は ${L[q.a]}</span></span><span class="lead rvl">${SOLO&&P.get('me')?(P.get('me').ok?`あなた：正解！ +${P.get('me').gain}点`:'あなた：ざんねん'):A.size+'人 回答'}</span></div>
- <div class="qtext">${esc(q.q)}</div>${q.img?`<img class="qimg sm" src="${esc(q.img)}" alt="">`:''}<div class="tiles rv">${q.c.map((c,i)=>`<div class="tile t${i} ${i===q.a?'ok':'dim'}"><i>${L[i]}</i><span>${esc(c)}</span><span class="cnt">${d[i]}人</span><span class="fill" style="width:${d[i]/t*100}%"></span></div>`).join('')}</div>
+ if(G.ph==='rev'){const d=dist(),t=Math.max(1,A.size);return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${Q.length}　<span class="susl">正解は……</span><span class="rvl">${q.all?'全部正解！':'正解は '+L[q.a]}</span></span><span class="lead rvl">${SOLO&&P.get('me')?(P.get('me').ok?`あなた：正解！ +${P.get('me').gain}点`:'あなた：ざんねん'):A.size+'人 回答'}</span></div>
+ <div class="qtext">${esc(q.q)}</div>${q.img?`<img class="qimg sm" src="${esc(q.img)}" alt="">`:''}<div class="tiles rv">${q.c.map((c,i)=>`<div class="tile t${i} ${isOK(q,i)?'ok':'dim'}"><i>${L[i]}</i><span>${esc(c)}</span><span class="cnt">${d[i]}人</span><span class="fill" style="width:${d[i]/t*100}%"></span></div>`).join('')}</div>
  <div class="row" style="margin-top:16px"><button data-act="next">${G.qi>=Q.length-1?'結果発表へ':'ランキングへ'}</button></div></section>`}
  if(G.ph==='rank'){const r=ranked().slice(0,5);return `<section class="pop"><h1>第${G.qi+1}問までのランキング</h1>
  <div class="rank anim pre" id="rk">${r.length?r.map((p,i)=>{const o=prevRank.get(p.key),oi=o?Math.min(o.i,5):5,mv=o?o.i-i:0,from=o?o.score:0;return `<div style="--dy:${oi-i}" data-from="${from}" data-to="${p.score}"><b>${i+1}位</b><span>${avatar(p.av,44)}${esc(p.nick)}<small class="gain">${p.gain?'+'+p.gain:''}</small></span><span><em class="sc" style="font-style:normal">${from.toLocaleString()}</em>点<small class="mv">${mv>0?'▲'+mv:''}</small></span></div>`}).join(''):'<p>まだ参加者がいません。</p>'}</div>
@@ -713,7 +716,7 @@ function vPlayer(){
  if(S.ph==='fin'){const tp=Array.isArray(S.top)?S.top:[];return `<section class="result pop"><h1>結果発表中！</h1><p class="lead">スクリーンをご覧ください</p><ul class="reveal">${[3,2,1].map(pl=>{const x=tp[pl-1];return x&&x[0]!=null?`<li>${pl===1?'👑 優勝':pl+'位'}　${avatar(String(x[2]||''),36)}${esc(String(x[0]))}</li>`:`<li class="q">${pl===1?'👑 優勝':pl+'位'}　？？？</li>`}).join('')}</ul>${who}</section>`}
  const r=myRes();
  if(S.ph==='rev'){const cor=Number(S.cor);return `<section class="result pop">${r?(r[3]?`<h1>正解！</h1><p class="big">+${Number(r[0])}</p>`:`<h1>${myAns==null?'時間切れ':'ざんねん'}</h1>`):'<h1>結果を待っています</h1>'}
-  <p class="lead">正解は ${L[cor]??''}：${esc(ch[cor])}</p>${r?`<p class="lead">いま ${Number(r[2])}位 / ${Number(S.np)}人　${Number(r[1]).toLocaleString()}点</p>`:''}${who}</section>`}
+  <p class="lead">${S.all?'全部正解！ どれを選んでも正解でした':`正解は ${L[cor]??''}：${esc(ch[cor])}`}</p>${r?`<p class="lead">いま ${Number(r[2])}位 / ${Number(S.np)}人　${Number(r[1]).toLocaleString()}点</p>`:''}${who}</section>`}
  if(S.ph==='rank')return `<section class="result pop"><h1>${r?Number(r[2])+'位':'ランキング発表中'}</h1>${r?`<p class="lead">${Number(r[1]).toLocaleString()}点 / ${Number(S.np)}人中</p>`:''}<p class="lead">次の問題を待っています…</p>${who}</section>`;
  const rk=r?Number(r[2]):0,tp=Array.isArray(S.top)?S.top:[],w=tp[0];
  if(rk>=1&&rk<=3)return `<section class="result pop"><div class="prize p${rk}"><h1 style="margin:0">${rk===1?'👑 優勝！ 👑':rk+'位入賞！'}</h1><div class="avbig" style="margin:14px auto">${avatar(av,150)}</div><p class="big">${rk}位</p><p class="lead" style="color:inherit">${Number(r[1]).toLocaleString()}点 / ${Number(S.np)}人中</p><p class="lead" style="color:inherit;font-weight:800">${rk===1?'おめでとうございます！':'おめでとうございます！'}</p></div>${who}</section>`;
@@ -727,7 +730,8 @@ function vEdit(){
  ${Q.map((x,i)=>`<div class="card"><div class="qhead"><b>第${i+1}問</b><div class="row tools"><select data-f="t" data-i="${i}" aria-label="制限時間" style="width:auto">${[10,15,20,30,45,60].map(s=>`<option value="${s}" ${Number(x.t||20)===s?'selected':''}>${s}秒</option>`).join('')}</select><button class="sub" data-act="up" data-i="${i}" ${i?'':'disabled'}>上へ</button><button class="sub" data-act="down" data-i="${i}" ${i<Q.length-1?'':'disabled'}>下へ</button><button class="sub" data-act="del" data-i="${i}" ${Q.length>1?'':'disabled'}>削除</button></div></div>
  <textarea data-f="q" data-i="${i}" aria-label="第${i+1}問の問題文">${esc(x.q)}</textarea>
  <div class="ithumb">${x.img?`<img src="${esc(x.img)}" alt="第${i+1}問の写真">`:''}<label class="filebtn">${x.img?'写真をかえる':'写真をつける'}<input type="file" accept="image/*" data-img="${i}"></label>${x.img?`<button type="button" class="sub" data-act="imgdel" data-i="${i}">写真を消す</button>`:''}<span class="note" id="imsg${i}"></span></div>
- <div class="choices">${x.c.map((c,j)=>`<label><input type="radio" name="a${i}" data-f="a" data-i="${i}" value="${j}" ${x.a===j?'checked':''} aria-label="${L[j]}を正解にする"><i class="t${j}">${L[j]}</i><input data-f="c" data-i="${i}" data-j="${j}" value="${esc(c)}" aria-label="選択肢${L[j]}"></label>`).join('')}</div>
+ <div class="choices">${x.c.map((c,j)=>`<label><input type="radio" name="a${i}" data-f="a" data-i="${i}" value="${j}" ${x.a===j&&!x.all?'checked':''} aria-label="${L[j]}を正解にする"><i class="t${j}">${L[j]}</i><input data-f="c" data-i="${i}" data-j="${j}" value="${esc(c)}" aria-label="選択肢${L[j]}"></label>`).join('')}</div>
+ <label class="allok"><input type="checkbox" data-f="all" data-i="${i}" ${x.all?'checked':''}>全部正解にする（どれを選んでも正解）</label>
  <p class="note">丸を選んだ選択肢が正解です。</p></div>`).join('')}
  <div class="card"><h2>写真をまとめて入れる</h2><p class="note">写真ファイル（.txt）を選ぶと、問題文が同じ問題に写真だけを付けます。問題文・選択肢・正解は変わりません。</p><div class="row"><label class="filebtn">写真ファイルを選ぶ<input type="file" id="imgpack" accept=".txt,.json,text/plain,application/json"></label><span class="note" id="packmsg"></span></div></div>
  <div class="card"><h2>書き出し・読み込み</h2><textarea id="io" style="min-height:140px">${esc(JSON.stringify(Q))}</textarea>
@@ -816,7 +820,9 @@ app.addEventListener('change',e=>{
 });
 function onField(e){
  const el=e.target,f=el.dataset.f;if(!f)return;const i=Number(el.dataset.i);if(!Q[i])return;
- if(f==='q')Q[i].q=el.value;else if(f==='c')Q[i].c[Number(el.dataset.j)]=el.value;else if(f==='a')Q[i].a=Number(el.value);else if(f==='t')Q[i].t=Number(el.value);
+ if(f==='q')Q[i].q=el.value;else if(f==='c')Q[i].c[Number(el.dataset.j)]=el.value;else if(f==='a'){Q[i].a=Number(el.value);delete Q[i].all;const b=app.querySelector(`[data-f=all][data-i="${i}"]`);if(b)b.checked=false}
+ else if(f==='all'){if(el.checked)Q[i].all=true;else delete Q[i].all;app.querySelectorAll(`[data-f=a][data-i="${i}"]`).forEach(x=>{x.checked=!el.checked&&Number(x.value)===Q[i].a})}
+ else if(f==='t')Q[i].t=Number(el.value);
  saveQ();const io=$('#io');if(io)io.value=JSON.stringify(Q);
 }
 app.addEventListener('input',onField);app.addEventListener('change',onField);
