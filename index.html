@@ -191,6 +191,7 @@ body{background:transparent}
 .avbig,#avp{aspect-ratio:1/1;display:grid;place-items:center;justify-self:center;width:max-content;margin:0 auto;padding:8px;border-radius:50%;background:radial-gradient(circle,#fff 55%,#fff1c2);border:5px solid #ffd23f;box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .avc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .avc button{padding:8px 4px;min-height:40px;font-size:clamp(12px,3.4vw,14px);letter-spacing:0;white-space:nowrap;background:var(--line);color:var(--cink)}
+.avlob{max-width:440px;margin:14px auto 16px;padding:14px}.avlob h2{font-size:16px;margin:0 0 10px}
 .who{display:inline-flex;align-items:center;gap:8px}
 .pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
@@ -518,7 +519,8 @@ function dbRand(si,raw){const v=DBS[si].sl.map((_,j)=>{const L=dbList(si,j);retu
 function avStyles(){const d=dbParse(av),c=chParse(av),cur=c?'c'+c.k:d?String(d.si):(-1)+'';
  return `<div class="avk">${CH.map((x,k)=>`<button type="button" data-act="avs" data-s="c${k}" class="${'c'+k===cur?'on':''}">${chImg(k,0,56)}<b>${x.n}</b><small>${x.b}</small></button>`).join('')}</div><div class="avo">${[['-1','いつもの',avatar('00000',30)],...DBS.map((x,i)=>[String(i),x.n,avatar(dbCode(i,DBS[i].sl.map(()=>0)),30)])].map(([i,n,img])=>`<button type="button" data-act="avs" data-s="${i}" class="${i===cur?'on':''}">${img}${n}</button>`).join('')}</div>`}
 function avBtns(){const c=chParse(av);if(c)return CH[c.k].f.length>1?'<button type="button" data-act="av" data-i="0">ポーズをかえる</button>'+(chHat(c.k,c.p)?'<button type="button" data-act="av" data-i="1">帽子の色をかえる</button>':'')+'<button type="button" data-act="avr">おまかせ</button>':'';const d=dbParse(av),ls=d?DBS[d.si].sl.map(x=>x[0]):AVL;return ls.map((l,i)=>`<button type="button" data-act="av" data-i="${i}">${l}をかえる</button>`).join('')+'<button type="button" data-act="avr">おまかせ</button>'}
-function updAv(){const p=$('#avp');if(p)p.innerHTML=avatar(av,84);const c=$('#joinf .avc');if(c)c.innerHTML=avBtns();const t=$('#avs');if(t)t.innerHTML=avStyles()}
+function avEdit(){return `<div class="avs" id="avs">${avStyles()}</div><div class="avb"><div id="avp">${avatar(av,84)}</div><div class="avc">${avBtns()}</div></div>`}
+function updAv(){const p=$('#avp');if(p)p.innerHTML=avatar(av,84);const c=$('.avc');if(c)c.innerHTML=avBtns();const t=$('#avs');if(t)t.innerHTML=avStyles()}
 window.addEventListener('load',()=>{if(window.DB){avCache.clear();if(role==='home')updAv();else render()}});
 let av=store.get('bq.av2',null);if(typeof av!=='string')av=AVN.map(n=>Math.floor(Math.random()*n).toString(36)).join('');
 let prevRank=new Map(),TM=[],lastCnt=0,lastKey='';
@@ -670,7 +672,7 @@ function vHome(){
  <h1>忘年会クイズ大会</h1><p class="lead">スマホで4択に答える早押しクイズ。早く正解するほど高得点です。</p>
  <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="rotate(-6 200 150)"><rect x="40" y="40" width="150" height="100" rx="22" fill="var(--a)"/><rect x="210" y="40" width="150" height="100" rx="22" fill="var(--b)"/><rect x="40" y="160" width="150" height="100" rx="22" fill="var(--c)"/><rect x="210" y="160" width="150" height="100" rx="22" fill="var(--d)"/><g fill="#fff" font-family="M PLUS Rounded 1c,sans-serif" font-weight="800" font-size="56" text-anchor="middle"><text x="115" y="110">A</text><text x="285" y="110">B</text><text x="115" y="230">C</text><text x="285" y="230">D</text></g><rect x="40" y="40" width="150" height="100" rx="22" fill="none" stroke="var(--gold)" stroke-width="8"/></g><g fill="var(--gold)"><circle cx="30" cy="30" r="7"/><circle cx="378" cy="62" r="5"/><circle cx="370" cy="268" r="8"/><circle cx="22" cy="250" r="5"/><rect x="190" y="8" width="14" height="6" rx="3" transform="rotate(30 197 11)"/><rect x="200" y="284" width="14" height="6" rx="3" transform="rotate(-20 207 287)"/></g></svg>
  </div><div class="cards">
- <form class="card" id="joinf"><h2>参加する</h2><p class="note">キャラクターとニックネームは画面のランキングに出ます。</p><div class="avs" id="avs">${avStyles()}</div><div class="avb"><div id="avp">${avatar(av,84)}</div><div class="avc">${avBtns()}</div></div><div class="row"><input id="nick" maxlength="12" placeholder="ニックネーム（12文字まで）" value="${esc(nick)}" autocomplete="nickname"><button>参加する</button></div></form>
+ <form class="card" id="joinf"><h2>参加する</h2><p class="note">キャラクターとニックネームは画面のランキングに出ます。</p>${avEdit()}<div class="row"><input id="nick" maxlength="12" placeholder="ニックネーム（12文字まで）" value="${esc(nick)}" autocomplete="nickname"><button>参加する</button></div></form>
  ${host}</div></section>`;
 }
 
@@ -707,7 +709,7 @@ function myRes(){return S&&S.res&&uid&&Array.isArray(S.res[uid])?S.res[uid]:null
 function vPlayer(){
  if(!db)return `<section class="result"><h1>つながっていません</h1><p class="lead">電波のよい場所で、QRコードからもう一度開いてください。</p><button class="sub" data-act="home">戻る</button></section>`;
  const who=`<p class="note who" style="color:#fff;opacity:.9">${avatar(av,32)}参加中：${esc(nick)}</p>`;
- if(!S||S.ph==='lobby')return `<section class="result pop"><h1>参加しました</h1><div class="avbig">${avatar(av,140)}</div><p class="lead">司会がスタートするまでお待ちください。</p>${who}<button class="sub" data-act="home">ニックネームを変える</button><div class="pmus"><button type="button" class="${pm?'':'sub'}" data-act="pmus">${pm?'♪ 音楽：オン（タップで止める）':'♪ 音楽をつける'}</button></div></section>`;
+ if(!S||S.ph==='lobby')return `<section class="result pop"><h1>参加しました</h1><p class="lead">司会がスタートするまでお待ちください。</p><p class="note" style="color:#fff;opacity:.9">参加中：${esc(nick)}</p><div class="card avlob"><h2>待っているあいだにキャラを変えられます</h2>${avEdit()}</div><button class="sub" data-act="home">ニックネームを変える</button><div class="pmus"><button type="button" class="${pm?'':'sub'}" data-act="pmus">${pm?'♪ 音楽：オン（タップで止める）':'♪ 音楽をつける'}</button></div></section>`;
  const ch=Array.isArray(S.ch)?S.ch:['','','',''],qi=Number(S.qi)+1,n=Number(S.n)||0;
  if(S.ph==='q'){
   if(myAns!=null)return `<section class="result pop"><h1>回答しました</h1><div class="tiles" style="max-width:420px;margin:16px auto">${tile(myAns,ch[myAns])}</div><p class="lead">締め切りを待っています…</p>${who}</section>`;
@@ -761,6 +763,9 @@ function setConn(){
  if(!cfgOK()){conn.textContent='スマホ接続なし（Firebase未設定）';return}
  conn.textContent=online?(role==='host'?`つながっています（${present().length}人）`:'つながっています'):'接続を待っています…';
 }
+// 待ち画面でキャラを変えたとき、連打をまとめてから司会の画面へ送る
+let avT=0;
+function avSend(){clearTimeout(avT);avT=setTimeout(()=>{if(role==='player')joinWrite()},400)}
 function joinWrite(){
  if(!db||!uid||!nick)return;const ref=db.ref(R+'/players/'+uid);
  ref.onDisconnect().update({on:false});ref.update({nick,av,on:true}).catch(()=>{netErr='参加できませんでした';setConn()});
@@ -783,7 +788,7 @@ app.addEventListener('click',e=>{
   else if(c){const n=CH[c.k].f.length;let p=c.p,h=c.h;if(act==='av'){if(i===1)h=(h+1)%HATS.length;else p=(p+1)%n}else{p=Math.floor(Math.random()*n);h=Math.floor(Math.random()*HATS.length)}av=chCode(c.k,p,chHat(c.k,p)?h:0)}
   else if(d){if(act==='av'){const L=dbList(d.si,i);d.v[i]=(d.v[i]+1)%L.length}else d.v=dbRand(d.si,true);av=dbCode(d.si,d.v)}
   else{const p=avParse(av);if(act==='av')p[i]=(p[i]+1)%AVN[i];else AVN.forEach((n,k)=>p[k]=Math.floor(Math.random()*n));av=p.map(x=>x.toString(36)).join('')}
-  store.set('bq.av2',av);updAv();return}
+  store.set('bq.av2',av);updAv();if(role==='player')avSend();return}
  if(act==='host'||(act==='edit'&&role==='home')){if(hostOK){go(act);return}pendingAct=act;claim(($('#pin')?.value||'').trim(),act);return}
  else if(act==='solo')soloBegin();
  else if(act==='next')next();
