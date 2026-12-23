@@ -729,6 +729,7 @@ function vEdit(){
  <div class="ithumb">${x.img?`<img src="${esc(x.img)}" alt="第${i+1}問の写真">`:''}<label class="filebtn">${x.img?'写真をかえる':'写真をつける'}<input type="file" accept="image/*" data-img="${i}"></label>${x.img?`<button type="button" class="sub" data-act="imgdel" data-i="${i}">写真を消す</button>`:''}<span class="note" id="imsg${i}"></span></div>
  <div class="choices">${x.c.map((c,j)=>`<label><input type="radio" name="a${i}" data-f="a" data-i="${i}" value="${j}" ${x.a===j?'checked':''} aria-label="${L[j]}を正解にする"><i class="t${j}">${L[j]}</i><input data-f="c" data-i="${i}" data-j="${j}" value="${esc(c)}" aria-label="選択肢${L[j]}"></label>`).join('')}</div>
  <p class="note">丸を選んだ選択肢が正解です。</p></div>`).join('')}
+ <div class="card"><h2>写真をまとめて入れる</h2><p class="note">写真ファイル（.txt）を選ぶと、問題文が同じ問題に写真だけを付けます。問題文・選択肢・正解は変わりません。</p><div class="row"><label class="filebtn">写真ファイルを選ぶ<input type="file" id="imgpack" accept=".txt,.json,text/plain,application/json"></label><span class="note" id="packmsg"></span></div></div>
  <div class="card"><h2>書き出し・読み込み</h2><textarea id="io" style="min-height:140px">${esc(JSON.stringify(Q))}</textarea>
  <div class="row" style="margin-top:10px"><button data-act="copy">コピー</button><button class="sub" data-act="import">読み込む</button><button class="sub" data-act="reset">${confirmReset?'本当にサンプルに戻す':'サンプルに戻す'}</button><span class="note" id="iomsg"></span></div></div></section>`;
 }
@@ -797,6 +798,17 @@ app.addEventListener('click',e=>{
  else if(act==='reset'){if(!confirmReset){confirmReset=true;render();return}confirmReset=false;Q=JSON.parse(JSON.stringify(SAMPLE));saveQ();render()}
 });
 function shrink(file){return new Promise((ok,ng)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.75))};im.onerror=()=>{URL.revokeObjectURL(u);ng()};im.src=u})}
+const qKey=t=>String(t).normalize('NFKC').replace(/\s+/g,'');
+app.addEventListener('change',e=>{
+ if(e.target.id!=='imgpack')return;const f=e.target.files&&e.target.files[0];if(!f)return;
+ f.text().then(t=>{
+  const v=JSON.parse(t);if(!Array.isArray(v))throw 0;
+  const mp=new Map(v.filter(x=>x&&typeof x.q==='string'&&typeof x.img==='string'&&x.img.startsWith('data:image/')).map(x=>[qKey(x.q),x.img]));
+  let n=0;Q.forEach(x=>{const im=mp.get(qKey(x.q));if(im){x.img=im;n++}});
+  if(n){saveQ();render()}
+  $('#packmsg').textContent=n?`${Q.length}問のうち${n}問に写真を付けました`:'問題文が同じ問題がありませんでした';
+ }).catch(()=>{$('#packmsg').textContent='読み込めませんでした。写真ファイル（.txt）を選んでください'});
+});
 app.addEventListener('change',e=>{
  const el=e.target;if(!el.dataset||el.dataset.img==null)return;const i=Number(el.dataset.img),f=el.files&&el.files[0];if(!f||!Q[i])return;
  const m=$('#imsg'+i);if(m)m.textContent='読み込み中…';
