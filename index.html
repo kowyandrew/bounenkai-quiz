@@ -321,16 +321,20 @@ const M=(()=>{
  function setSty(k){sty=STY[k]?k:'pop';X=STY[sty];SONG=X.SONG;MELD=X.MELD;MK=Object.keys(MELD).map(Number).sort((a,b)=>a-b);MLEN={};MK.forEach((k,j)=>{MLEN[k]=((MK[j+1]??64)-k)})}
  setSty(sty);
  function init(){
-  if(ctx){if(ctx.state==='suspended')ctx.resume().catch(()=>{});return}
+  if(ctx){if(ctx.state!=='running')ctx.resume().catch(()=>{});return}
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-  try{ctx=new C()}catch(e){return}
+  try{ctx=new C({latencyHint:'playback'})}catch(e){try{ctx=new C()}catch(e){return}}
+  ctx.onstatechange=()=>{if(ctx.state!=='running'&&ctx.state!=='closed'&&!document.hidden)ctx.resume().catch(()=>{})};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx.state!=='running')ctx.resume().catch(()=>{})});
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ctx.destination);
   out=ctx.createGain();out.gain.value=on?.8:0;out.connect(comp);
   duck=ctx.createGain();duck.connect(out);bus=duck;
   dly=ctx.createDelay(1);dly.delayTime.value=60/128*.75;const fb=ctx.createGain();fb.gain.value=.32;const dw=ctx.createGain();dw.gain.value=.22;const df=ctx.createBiquadFilter();df.type='lowpass';df.frequency.value=2500;dly.connect(df);df.connect(fb);fb.connect(dly);df.connect(dw);dw.connect(out);
   rvb=ctx.createConvolver();const len=ctx.sampleRate*2.2,ir=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}rvb.buffer=ir;const rw=ctx.createGain();rw.gain.value=.35;rvb.connect(rw);rw.connect(out);
   nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  setInterval(pump,25);
+  // 画面の処理が重いときや、別のタブを見ているときも曲が途切れないよう、別スレッドの時計で先の分まで予約する
+  const slow=()=>setInterval(pump,50);
+  try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'})));w.onmessage=pump;w.onerror=slow}catch(e){slow()}
  }
  function v(t,n,dur,o={}){
   const {type='sawtooth',vol=.05,cut=2000,q=.7,att=.005,det=0,to=bus,send=0,rs=0,sweep=0,vib=0}=o;
@@ -403,27 +407,33 @@ const M=(()=>{
    if(k===15&&bar%4===3)roll(t,sd*.9,.05,.2);
   }
  }
+ // 曲ごとの音の通り道。曲を止めるときは、先に予約した分もここでまとめて消す
+ let lb=null;const AHEAD=1.5;
+ function cut(){cur=null;if(!lb)return;const b=lb,t=ctx.currentTime;lb=null;[b.o,b.r,b.d].forEach(g=>g.gain.setTargetAtTime(0,t,.03));setTimeout(()=>[b.o,b.r,b.d].forEach(g=>g.disconnect()),AHEAD*1000+1500)}
+ function begin(name){cut();const g=to=>{const x=ctx.createGain();x.connect(to);return x},o=g(out);lb={o,du:g(o),r:g(rvb),d:g(dly)};cur=name;st=0;nx=ctx.currentTime+.08;pump()}
  function pump(){
-  if(!ctx||!cur)return;const S=SONG[cur],sd=60/(cur==='q'?126+50*(1-qf):S.bpm)/4;
-  while(nx<ctx.currentTime+.12){stepPlay(cur,st,nx+(st%2?S.sw*sd:0),sd);nx+=sd;st=(st+1)%64}
+  if(!ctx||!cur||!lb)return;const S=SONG[cur],sd=60/(cur==='q'?126+50*(1-qf):S.bpm)/4,now=ctx.currentTime;
+  while(nx<now){nx+=sd;st=(st+1)%64}
+  const keep=[out,bus,duck,rvb,dly];out=lb.o;bus=duck=lb.du;rvb=lb.r;dly=lb.d;
+  try{while(nx<now+AHEAD){stepPlay(cur,st,nx+(st%2?S.sw*sd:0),sd);nx+=sd;st=(st+1)%64}}finally{[out,bus,duck,rvb,dly]=keep}
  }
  function roll(t,sec,from=.03,to=.3,big){if(big){const n=Math.floor(sec/.06);for(let k=0;k<n;k++){const f=k/n;timp(t+k*.06,k%2?41:36,.12+.4*f**2)}noise(t,sec,.18,'highpass',3000,{to2:9000,rise:true,rs:.5})}const n=Math.floor(sec/.045);for(let k=0;k<n;k++){const f=k/n;noise(t+k*.045,.06,from+(to-from)*f**2,'bandpass',1600+f*600,{q:.9})}noise(t,sec,.12,'bandpass',500,{to2:5000,rise:true})}
  function chord(t,ns,dur,vol=.04){ns.forEach(n=>{v(t,n,dur,{vol,cut:3200,att:.01,det:7,rs:.45,sweep:.4});v(t,n,dur*.6,{type:'square',vol:vol*.5,cut:2500})})}
  return{
   init,
-  loop(name){init();if(name==='q')qf=1;if(!ctx||cur===name)return;cur=name;st=0;nx=ctx.currentTime+.08},
+  loop(name){init();if(name==='q')qf=1;if(!ctx||cur===name)return;begin(name)},
   time(f){qf=Math.max(0,Math.min(1,f))},
-  stop(){cur=null},
+  stop(){cut()},
   pop(){if(!ctx)return;const t=ctx.currentTime+.01;v(t,91,.09,{type:'sine',vol:.09,to:out});v(t+.04,98,.08,{type:'sine',vol:.06,to:out})},
   tick(last){if(!ctx)return;const t=ctx.currentTime+.01;v(t,last?88:84,.14,{type:'square',vol:.07,cut:6000,to:out})},
-  rev(){init();cur=null;if(!ctx)return;const t=ctx.currentTime+.02;roll(t+2.1,3.5);const j=t+5.65;kick(j,1);crash(j);chord(j,[60,64,67,71,74,79],1.6);v(j,36,1.2,{type:'sawtooth',vol:.12,cut:400})},
+  rev(){init();if(!ctx)return;cut();const t=ctx.currentTime+.02;roll(t+2.1,3.5);const j=t+5.65;kick(j,1);crash(j);chord(j,[60,64,67,71,74,79],1.6);v(j,36,1.2,{type:'sawtooth',vol:.12,cut:400})},
   slam(){if(!ctx)return;const t=ctx.currentTime+.01;noise(t,.25,.3,'lowpass',1800,{to2:200,q:1});v(t,48,.35,{type:'sine',vol:.22,to:out});v(t,60,.25,{type:'square',vol:.05,to:out})},
   whoosh(){init();if(!ctx)return;const t=ctx.currentTime+.01;noise(t,.7,.18,'bandpass',300,{to2:4000,q:2})},
   ding(){if(!ctx)return;const t=ctx.currentTime+.01;[0,.09].forEach((d,i)=>{v(t+d,[84,91][i],.9,{type:'sine',vol:.08,to:out,rs:.4,send:.3})})},
-  roll(sec,big){init();cur=null;if(!ctx)return;roll(ctx.currentTime+.02,sec,.03,.3,big)},
+  roll(sec,big){init();if(!ctx)return;cut();roll(ctx.currentTime+.02,sec,.03,.3,big)},
   heart(n){init();if(!ctx)return;const t=ctx.currentTime+.02;for(let k=0;k<n;k++){const b=t+k*.75;v(b,33,.2,{type:'sine',vol:.35,to:out});v(b+.2,33,.18,{type:'sine',vol:.25,to:out})}},
   // 優勝ファンファーレ（このアプリのオリジナル、約8秒）
-  champ(){init();cur=null;if(!ctx)return;const t=ctx.currentTime+.03,L=(d,n,len,vol=.055)=>{v(t+d,n,len,{type:'sawtooth',vol,cut:900,sweep:4,att:.02,det:8,rs:.45,send:.25,vib:len>.6?1:0});v(t+d,n+12,len,{type:'square',vol:vol*.35,cut:3000,att:.02})};
+  champ(){init();if(!ctx)return;cut();const t=ctx.currentTime+.03,L=(d,n,len,vol=.055)=>{v(t+d,n,len,{type:'sawtooth',vol,cut:900,sweep:4,att:.02,det:8,rs:.45,send:.25,vib:len>.6?1:0});v(t+d,n+12,len,{type:'square',vol:vol*.35,cut:3000,att:.02})};
    kick(t,1);crash(t,.45);timp(t,36,.6);brass(t,[60,64,67],.3,.03);
    [[0,67,.15],[.17,67,.15],[.33,67,.15],[.5,72,.45],[1,76,.45],[1.5,79,.95]].forEach(([d,n,l])=>L(d,n,l));
    brass(t+.5,[60,64,67,72],1.9,.03);timp(t+1.5,43,.4);
@@ -438,7 +448,7 @@ const M=(()=>{
    else{[[0,[60,64,67,72]],[.2,[60,64,67,72]],[.4,[65,69,72,77]],[.75,[67,71,74,79,83]]].forEach(([d,ns],k)=>chord(t+d,ns,k===3?2.6:.35,.045));v(t+.75,36,2.4,{vol:.12,cut:500});crash(t+.75,.4)}},
   get on(){return on},
   get sty(){return sty},styles:()=>Object.entries(STY).map(([k,v])=>[k,v.name]),
-  style(k){setSty(k);store.set('bq.sty',sty);init();if(ctx&&cur){st=0;nx=ctx.currentTime+.08}},
+  style(k){setSty(k);store.set('bq.sty',sty);init();if(ctx&&cur)begin(cur)},
   toggle(){on=!on;store.set('bq.music',on);init();if(out)out.gain.setTargetAtTime(on?.8:0,ctx.currentTime,.05)}
  };
 })();
@@ -470,7 +480,7 @@ const dbList=(si,j)=>{const d=DBS[si],st=window.DB&&DB[d.k];if(!st)return[{}];d.
 const dbParse=c=>{const m=/^d(\d)-([0-9a-z.]*)$/.exec(String(c||''));if(!m||!DBS[+m[1]])return null;const si=+m[1],v=m[2].split('.').map(x=>parseInt(x,36)||0);return{si,v:DBS[si].sl.map((_,j)=>v[j]||0)}};
 const dbCode=(si,v)=>'d'+si+'-'+v.map(x=>x.toString(36)).join('.');
 // 会社のキャラクター（画像）。コードは "c<キャラ>-<ポーズ>"
-const CH=[{n:'住太君',b:'バナナ住宅',f:['banana','banana2']},{n:'ひらにゃん',b:'楽ちん住宅',f:['raku','raku2']},{n:'かっちゃん',b:'買っちゃいます不動産',f:['kacchi']},{n:'ゆげまる',b:'ZUTTO道場',f:Array.from({length:17},(_,i)=>'yuge'+i),hat:4}];
+const CH=[{n:'住太君',b:'バナナ住宅',f:['banana','banana2']},{n:'ひらにゃん',b:'楽ちん住宅',f:['raku2']},{n:'かっちゃん',b:'買っちゃいます不動産',f:['kacchi']},{n:'ゆげまる',b:'ZUTTO道場',f:Array.from({length:17},(_,i)=>'yuge'+i),hat:4}];
 const HATS=['','y','g'];
 // 帽子の色は "c<キャラ>-<ポーズ>.<色>"（ゆげまるの最初の4ポーズだけ。0青 1黄 2緑）
 const chHat=(k,p)=>!!CH[k].hat&&p<CH[k].hat;
@@ -692,7 +702,7 @@ function reveal(){
  syncPlayers();
  const q=Q[G.qi];G.ph='rev';G.revAt=Date.now();M.rev();
  P.forEach((p,key)=>{const a=A.get(key);p.ok=!!a&&isOK(q,a.c);p.gain=p.ok?Math.max(500,Math.round(1000-500*a.ms/(G.lim*1000))):0;p.score+=p.gain});
- render();tm(()=>{send();if(q.all)allFx()},5600);
+ render();tm(()=>{send();if(q.all)allFx()},5600);tm(()=>{if(role==='host'&&G.ph==='rev')M.loop('rank')},7600);
 }
 const CPU=[['ロボ太','3a1k2'],['ロボ子','b7e04'],['ロボ吉','6c3b9']];
 function soloBegin(){clearTM();SOLO=true;prevRank=new Map();G={ph:'lobby',fs:0,qi:-1,t0:0,lim:20,ep:now()};P.clear();A.clear();role='host';
