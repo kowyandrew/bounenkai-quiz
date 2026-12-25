@@ -747,8 +747,8 @@ function vHost(){
  const ps=present(),q=Q[G.qi];
  if(G.ph==='lobby')return `<section class="pop lobby"><div><h1>参加者を待っています</h1>
  <p class="lead">右のQRコードをスマホで読み取り、ニックネームを入れて「参加する」を押してください。ログインはいりません。</p>
- <div class="row"><span class="big">${ps.length}</span><span class="lead">人が参加中</span></div>
- <div class="chips">${ps.map(p=>`<span>${avatar(p.av,32)}${esc(p.nick)}</span>`).join('')}</div>
+ <div class="row"><span class="big" id="lbn">${ps.length}</span><span class="lead">人が参加中</span></div>
+ <div class="chips" id="lbc">${lobbyChips(ps)}</div>
  <div class="row"><button data-act="next">スタート（全${Q.length}問）</button><button class="sub" data-act="edit">問題を編集</button><button class="sub" data-act="home">ホームへ</button></div>
  ${db?'':'<p class="note">スマホとはつながっていません。スクリーンだけで進行できます（得点は付きません）。</p>'}</div>${qrBox()}</section>`;
  if(G.ph==='q')return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${Q.length}</span><span class="ans" id="cnt"><b>${A.size}</b><small>/ ${ps.length}人が回答</small></span><span class="timer" id="tm">${Math.ceil(leftSec())}</span></div>
@@ -802,6 +802,9 @@ function vEdit(){
  <div class="row" style="margin-top:10px"><button data-act="copy">コピー</button><button class="sub" data-act="import">読み込む</button><button class="sub" data-act="reset">${confirmReset?'本当にサンプルに戻す':'サンプルに戻す'}</button><span class="note" id="iomsg"></span></div></div></section>`;
 }
 
+// 待ち画面は参加者の一覧だけ書き換える（キャラや名前を変えても画面全体が動かないように）
+const lobbyChips=ps=>ps.map(p=>`<span>${avatar(p.av,32)}${esc(p.nick)}</span>`).join('');
+function updLobby(){const n=$('#lbn'),c=$('#lbc');if(role!=='host'||!n||!c){render();return}const ps=present(),h=lobbyChips(ps);n.textContent=ps.length;if(c.innerHTML!==h)c.innerHTML=h}
 let hostBack='home';
 let pm=store.get('bq.pmus',false),celebrated='';
 document.addEventListener('pointerdown',()=>{if(pm&&role==='player')M.init()},{passive:true});
@@ -924,7 +927,7 @@ function onSt(d){
 function onPlayers(){
  if(role!=='host')return;
  syncPlayers();
- if(G.ph==='lobby')render();
+ if(G.ph==='lobby')updLobby();
  else if(G.ph==='q')updCnt()
  setConn();
 }
