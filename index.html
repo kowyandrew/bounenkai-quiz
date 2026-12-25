@@ -230,7 +230,9 @@ body{background:transparent}
 [data-role=host] main>.lobby{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
 [data-role=host] .lobby>div:first-child{display:flex;flex-direction:column;min-height:0}[data-role=host] .lobby>div:first-child>*{flex:none}
 [data-role=host] .lobby .big{font-size:calc(7*var(--u))}
-[data-role=host] .lobby .chips{flex:1 1 0;min-height:0;overflow-y:auto;align-content:flex-start;font-size:calc(1.3*var(--u));margin:calc(1*var(--u)) 0 0}
+[data-role=host] .lobby .chips{flex:1 1 0;min-height:0;overflow-y:auto;align-content:flex-start;font-size:calc(2.1*var(--u));gap:calc(.8*var(--u));margin:calc(1*var(--u)) 0 0}
+[data-role=host] .lobby .chips span{gap:calc(.6*var(--u));padding:calc(.4*var(--u)) calc(1.4*var(--u)) calc(.4*var(--u)) calc(.4*var(--u))}
+[data-role=host] .lobby .chips .av{width:calc(4.2*var(--u));height:calc(4.2*var(--u));background:#fff;border-radius:50%}
 [data-role=host] .qr{width:calc(34*var(--u));align-self:center}
 [data-role=host] .rank{gap:calc(.9*var(--u));margin:0}
 [data-role=host] .rank div{font-size:calc(2.2*var(--u));padding:calc(.7*var(--u)) calc(1.6*var(--u))}
@@ -803,7 +805,7 @@ function vEdit(){
 }
 
 // 待ち画面は参加者の一覧だけ書き換える（キャラや名前を変えても画面全体が動かないように）
-const lobbyChips=ps=>ps.map(p=>`<span>${avatar(p.av,32)}${esc(p.nick)}</span>`).join('');
+const lobbyChips=ps=>ps.map(p=>`<span>${avatar(p.av,72)}${esc(p.nick)}</span>`).join('');
 function updLobby(){const n=$('#lbn'),c=$('#lbc');if(role!=='host'||!n||!c){render();return}const ps=present(),h=lobbyChips(ps);n.textContent=ps.length;if(c.innerHTML!==h)c.innerHTML=h}
 let hostBack='home';
 let pm=store.get('bq.pmus',false),celebrated='';
