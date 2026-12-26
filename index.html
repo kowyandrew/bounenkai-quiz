@@ -239,6 +239,7 @@ body{background:transparent}
 @keyframes kickout{0%{transform:translate(-50%,-50%) scale(0) rotate(-20deg);opacity:0}15%{transform:translate(-50%,-50%) scale(1.2) rotate(4deg);opacity:1}25%,75%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-120%) scale(.9);opacity:0}}
 [data-role=host] .lobby .chips .av{width:calc(4.2*var(--u));height:calc(4.2*var(--u));background:#fff;border-radius:50%}
 [data-role=host] .qr{width:calc(34*var(--u));align-self:center}
+[data-role=last]{overflow:auto}[data-role=last] .lastres .rank div{font-size:20px;padding:8px 14px}
 [data-role=host] .rank{gap:calc(.9*var(--u));margin:0}
 [data-role=host] .rank div{font-size:calc(2.2*var(--u));padding:calc(.7*var(--u)) calc(1.6*var(--u))}
 [data-role=host] #rk{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,calc(8*var(--u)));align-content:center}
@@ -816,12 +817,26 @@ function claim(pin,act){
  if(!uid){pinMsg='接続を待っています。少し待ってからもう一度';render();return}
  db.ref(R+'/host').set({uid,pin}).then(()=>db.ref(R+'/quiz').once('value').catch(()=>null)).then(sn=>{const v=sn?sn.val():null;if(valid(v)){Q=v;store.set('bq.questions',Q)}else db.ref(R+'/quiz').set(Q).catch(()=>{});hostOK=true;pinMsg='';store.set('bq.pin',pin);go(act)}).catch(()=>{pinMsg='PINが違います';render()});
 }
-function go(act){if(act==='edit'){hostBack='home';role='edit';render()}else hostBegin()}
+// 前回の結果（全員）：サーバーに残っている最後の結果と参加者の名前から、全員の順位を出す（ゲームは始めない）
+let LAST=null;
+function showLast(){role='last';LAST=null;render();if(!db){LAST={err:'スマホとつながっていないため読めません'};render();return}
+ Promise.all([db.ref(R+'/state').once('value'),db.ref(R+'/players').once('value')]).then(([a,b])=>{LAST={st:a.val()||{},pl:b.val()||{}};render()}).catch(()=>{LAST={err:'読み込めませんでした（PINを入れ直してください）'};render()})}
+function vLast(){
+ if(!LAST)return `<section class="pop"><h1>前回の結果</h1><p class="lead">読み込んでいます…</p></section>`;
+ const back=`<div class="row" style="margin-top:12px"><button class="sub" data-act="lastback">戻る</button></div>`;
+ if(LAST.err)return `<section class="pop"><h1>前回の結果</h1><p class="lead">${esc(LAST.err)}</p>${back}</section>`;
+ const st=LAST.st,pl=LAST.pl,res=st.res&&typeof st.res==='object'?st.res:{},top=Array.isArray(st.top)?st.top:[];
+ const rows=Object.entries(res).filter(([,v])=>Array.isArray(v)).map(([k,v])=>{const p=pl[k]||{},rk=Number(v[2]);let nm=typeof p.nick==='string'&&p.nick?p.nick:'',a=String(p.av||'');if(!nm&&rk<=3&&top[rk-1]){nm=String(top[rk-1][0]||'');a=String(top[rk-1][2]||'')}return{rk,sc:Number(v[1])||0,nm:nm||'（名前が残っていません）',a}}).sort((x,y)=>x.rk-y.rk);
+ const done=st.ph==='end';
+ return `<section class="pop lastres"><h1>前回の結果（${rows.length}人）</h1><p class="note" style="color:#fff;opacity:.85">${done?'最後まで終わったゲームの結果です。':'まだ途中のゲームの、その時点の順位です。'}名前は参加した人の端末に残っている名前です。</p>
+ <div class="rank" style="max-height:none">${rows.map(r=>`<div><b>${r.rk}位</b><span>${avatar(r.a,40)}${esc(r.nm)}</span><span>${r.sc.toLocaleString()}点</span></div>`).join('')||'<p>結果が残っていません。</p>'}</div>${back}</section>`;
+}
+function go(act){if(act==='last'){showLast();return}if(act==='edit'){hostBack='home';role='edit';render()}else hostBegin()}
 
 function tile(i,text,extra=''){return `<div class="tile t${i} ${extra}"><i>${L[i]}</i><span>${esc(text)}</span></div>`}
 
 function vHome(){
- const host=PHONE?'':`<form class="card" id="hostf"><h2>司会をする</h2><p class="note">スクリーンに映すPCで開いてください。司会用PINを入れると、司会と問題の編集ができます。</p>${cfgOK()?`<div class="row"><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="司会用PIN" value="${hostOK?esc(store.get('bq.pin','')):''}" style="max-width:200px"></div>`:''}<p class="note" id="pinmsg" style="color:var(--a)">${esc(pinMsg)}</p><div class="row"><button data-act="host" type="button">司会をはじめる</button><button class="sub" data-act="edit" type="button">問題を編集（${Q.length}問）</button></div><div class="row"><button class="sub" data-act="solo" type="button">ひとりで練習（PINなし）</button></div><p class="note">練習は最初の2問だけで、この端末だけで動きます。ロボット3人と対戦します。得点はほかの人に送りません。</p></form>`;
+ const host=PHONE?'':`<form class="card" id="hostf"><h2>司会をする</h2><p class="note">スクリーンに映すPCで開いてください。司会用PINを入れると、司会と問題の編集ができます。</p>${cfgOK()?`<div class="row"><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="司会用PIN" value="${hostOK?esc(store.get('bq.pin','')):''}" style="max-width:200px"></div>`:''}<p class="note" id="pinmsg" style="color:var(--a)">${esc(pinMsg)}</p><div class="row"><button data-act="host" type="button">司会をはじめる</button><button class="sub" data-act="edit" type="button">問題を編集（${Q.length}問）</button></div><div class="row"><button class="sub" data-act="last" type="button">前回の結果（全員の順位）</button></div><div class="row"><button class="sub" data-act="solo" type="button">ひとりで練習（PINなし）</button></div><p class="note">練習は最初の2問だけで、この端末だけで動きます。ロボット3人と対戦します。得点はほかの人に送りません。</p></form>`;
  return `<section class="home pop"><div>
  <h1>忘年会クイズ大会</h1><p class="lead">スマホで4択に答える早押しクイズ。早く正解するほど高得点です。</p>
  <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="rotate(-6 200 150)"><rect x="40" y="40" width="150" height="100" rx="22" fill="var(--a)"/><rect x="210" y="40" width="150" height="100" rx="22" fill="var(--b)"/><rect x="40" y="160" width="150" height="100" rx="22" fill="var(--c)"/><rect x="210" y="160" width="150" height="100" rx="22" fill="var(--d)"/><g fill="#fff" font-family="M PLUS Rounded 1c,sans-serif" font-weight="800" font-size="56" text-anchor="middle"><text x="115" y="110">A</text><text x="285" y="110">B</text><text x="115" y="230">C</text><text x="285" y="230">D</text></g><rect x="40" y="40" width="150" height="100" rx="22" fill="none" stroke="var(--gold)" stroke-width="8"/></g><g fill="var(--gold)"><circle cx="30" cy="30" r="7"/><circle cx="378" cy="62" r="5"/><circle cx="370" cy="268" r="8"/><circle cx="22" cy="250" r="5"/><rect x="190" y="8" width="14" height="6" rx="3" transform="rotate(30 197 11)"/><rect x="200" y="284" width="14" height="6" rx="3" transform="rotate(-20 207 287)"/></g></svg>
@@ -911,7 +926,7 @@ function render(){
  document.body.dataset.ph=role==='host'?G.ph:role==='player'&&S?S.ph:'';
  transition();
  if(role==='host'&&G.ph==='q')lastCnt=A.size;
- app.innerHTML=role==='host'?vHost():role==='player'?vPlayer():role==='edit'?vEdit():vHome();
+ app.innerHTML=role==='host'?vHost():role==='player'?vPlayer():role==='edit'?vEdit():role==='last'?vLast():vHome();
  if(role==='host'&&G.ph==='rank')animRank();
  if(role==='host'&&G.ph==='end')applyFin(0);
  playerFx();
@@ -956,7 +971,7 @@ app.addEventListener('click',e=>{
   else if(d){if(act==='av'){const L=dbList(d.si,i);d.v[i]=(d.v[i]+1)%L.length}else d.v=dbRand(d.si,true);av=dbCode(d.si,d.v)}
   else{const p=avParse(av);if(act==='av')p[i]=(p[i]+1)%AVN[i];else AVN.forEach((n,k)=>p[k]=Math.floor(Math.random()*n));av=p.map(x=>x.toString(36)).join('')}
   store.set('bq.av2',av);updAv();if(role==='player')avSend();return}
- if(act==='host'||(act==='edit'&&role==='home')){if(hostOK){go(act);return}pendingAct=act;claim(($('#pin')?.value||'').trim(),act);return}
+ if(act==='host'||act==='last'||(act==='edit'&&role==='home')){if(hostOK){go(act);return}pendingAct=act;claim(($('#pin')?.value||'').trim(),act);return}
  else if(act==='solo')soloBegin();
  else if(act==='next')next();
  else if(act==='home'){if(role==='host'){clearTM();SOLO=false;role='home';M.stop();musUI()}else{role='home';M.stop();if(db&&uid){const ref=db.ref(R+'/players/'+uid);ref.onDisconnect().cancel();ref.remove().catch(()=>{})}}render()}
@@ -964,6 +979,7 @@ app.addEventListener('click',e=>{
  else if(act==='kick'&&role==='host'&&G.ph==='lobby'){const k=b.dataset.k;if(!k)return;if(kickAsk!==k){kickAsk=k;clearTimeout(window.__ka);window.__ka=setTimeout(()=>{kickAsk='';updLobby()},4000);updLobby();return}
   const p=present().find(x=>x.key===k);KICK[k]=1;kickAsk='';P.delete(k);send();updLobby();M.slam&&M.slam();
   const d=document.createElement('div');d.className='kickout';d.textContent=(p?p.nick:'')+' 退場！';document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
+ else if(act==='lastback'){role='home';LAST=null;render()}
  else if(act==='pmus'){pm=!pm;store.set('bq.pmus',pm);if(pm){M.init();if(!M.on)M.toggle();M.loop('lobby')}else M.stop();render()}
  else if(act==='back'){role=hostBack;if(role==='host'){syncPlayers();send();M.init();bgm()}musUI();render()}
  else if(act==='ans'){if(!S||S.ph!=='q'||myAns!=null||pLeft()<=0)return;myAns=i;db.ref(R+'/players/'+uid+'/a').set({q:S.qi,c:i,e:S.ep,at:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});render()}
