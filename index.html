@@ -309,6 +309,8 @@ let nick=store.get('bq.nick','');
 let G={ph:'lobby',qi:-1,t0:0,lim:20,ep:0};
 // 司会が抜かした参加者（このゲームのあいだ参加できない）
 let KICK={},kickAsk='',kickMsg='';
+// ひとりで練習は最初の2問だけ
+const SOLO_N=2,NQ=()=>SOLO?Math.min(SOLO_N,Q.length):Q.length;
 const P=new Map(),A=new Map();
 // 参加者側
 let S=null,myAns=null;
@@ -747,7 +749,7 @@ function leftSec(){return Math.min(G.lim,Math.max(0,G.lim-(now()-G.t0)/1000))}
 const cfgOK=()=>!!(FB.apiKey&&FB.databaseURL&&typeof firebase!=='undefined');
 
 function state(){
- const q=Q[G.qi],s={ph:G.ph==='end'&&G.fs<3?'fin':G.ph,ep:G.ep,qi:G.qi,n:Q.length};
+ const q=Q[G.qi],s={ph:G.ph==='end'&&G.fs<3?'fin':G.ph,ep:G.ep,qi:G.qi,n:NQ()};
  if(Object.keys(KICK).length)s.kick=KICK;
  if(q&&G.ph!=='lobby'){s.q=q.q;s.ch=q.c}
  if(G.ph==='q'){s.dl=G.t0+G.lim*1000;s.lim=G.lim}
@@ -779,7 +781,7 @@ function next(){
  clearTM();
  if(G.ph==='lobby'||G.ph==='rank')startQ(G.qi+1);
  else if(G.ph==='q')reveal();
- else if(G.ph==='rev'){G.ph=G.qi>=Q.length-1?'end':'rank';if(G.ph==='end'){finale();return}bgm();send();render()}
+ else if(G.ph==='rev'){G.ph=G.qi>=NQ()-1?'end':'rank';if(G.ph==='end'){finale();return}bgm();send();render()}
 }
 function startQ(i){
  if(!Q[i])return;
@@ -813,7 +815,7 @@ function go(act){if(act==='edit'){hostBack='home';role='edit';render()}else host
 function tile(i,text,extra=''){return `<div class="tile t${i} ${extra}"><i>${L[i]}</i><span>${esc(text)}</span></div>`}
 
 function vHome(){
- const host=PHONE?'':`<form class="card" id="hostf"><h2>司会をする</h2><p class="note">スクリーンに映すPCで開いてください。司会用PINを入れると、司会と問題の編集ができます。</p>${cfgOK()?`<div class="row"><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="司会用PIN" value="${hostOK?esc(store.get('bq.pin','')):''}" style="max-width:200px"></div>`:''}<p class="note" id="pinmsg" style="color:var(--a)">${esc(pinMsg)}</p><div class="row"><button data-act="host" type="button">司会をはじめる</button><button class="sub" data-act="edit" type="button">問題を編集（${Q.length}問）</button></div><div class="row"><button class="sub" data-act="solo" type="button">ひとりで練習（PINなし）</button></div><p class="note">練習はこの端末だけで動きます。ロボット3人と対戦します。得点はほかの人に送りません。</p></form>`;
+ const host=PHONE?'':`<form class="card" id="hostf"><h2>司会をする</h2><p class="note">スクリーンに映すPCで開いてください。司会用PINを入れると、司会と問題の編集ができます。</p>${cfgOK()?`<div class="row"><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="司会用PIN" value="${hostOK?esc(store.get('bq.pin','')):''}" style="max-width:200px"></div>`:''}<p class="note" id="pinmsg" style="color:var(--a)">${esc(pinMsg)}</p><div class="row"><button data-act="host" type="button">司会をはじめる</button><button class="sub" data-act="edit" type="button">問題を編集（${Q.length}問）</button></div><div class="row"><button class="sub" data-act="solo" type="button">ひとりで練習（PINなし）</button></div><p class="note">練習は最初の2問だけで、この端末だけで動きます。ロボット3人と対戦します。得点はほかの人に送りません。</p></form>`;
  return `<section class="home pop"><div>
  <h1>忘年会クイズ大会</h1><p class="lead">スマホで4択に答える早押しクイズ。早く正解するほど高得点です。</p>
  <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="rotate(-6 200 150)"><rect x="40" y="40" width="150" height="100" rx="22" fill="var(--a)"/><rect x="210" y="40" width="150" height="100" rx="22" fill="var(--b)"/><rect x="40" y="160" width="150" height="100" rx="22" fill="var(--c)"/><rect x="210" y="160" width="150" height="100" rx="22" fill="var(--d)"/><g fill="#fff" font-family="M PLUS Rounded 1c,sans-serif" font-weight="800" font-size="56" text-anchor="middle"><text x="115" y="110">A</text><text x="285" y="110">B</text><text x="115" y="230">C</text><text x="285" y="230">D</text></g><rect x="40" y="40" width="150" height="100" rx="22" fill="none" stroke="var(--gold)" stroke-width="8"/></g><g fill="var(--gold)"><circle cx="30" cy="30" r="7"/><circle cx="378" cy="62" r="5"/><circle cx="370" cy="268" r="8"/><circle cx="22" cy="250" r="5"/><rect x="190" y="8" width="14" height="6" rx="3" transform="rotate(30 197 11)"/><rect x="200" y="284" width="14" height="6" rx="3" transform="rotate(-20 207 287)"/></g></svg>
@@ -833,14 +835,14 @@ function vHost(){
  <p class="lead">右のQRコードをスマホで読み取り、ニックネームを入れて「参加する」を押してください。ログインはいりません。</p>
  <div class="row"><span class="big" id="lbn">${ps.length}</span><span class="lead">人が参加中</span></div>
  <div class="chips" id="lbc">${lobbyChips(ps)}</div>${db?'<p class="note kicknote">名前を2回押すと、その人を抜かせます（罰ゲームなどに）</p>':''}
- <div class="row"><button data-act="next">スタート（全${Q.length}問）</button><button class="sub" data-act="edit">問題を編集</button><button class="sub" data-act="home">ホームへ</button></div>
+ <div class="row"><button data-act="next">スタート（全${NQ()}問）</button><button class="sub" data-act="edit">問題を編集</button><button class="sub" data-act="home">ホームへ</button></div>
  ${db?'':'<p class="note">スマホとはつながっていません。スクリーンだけで進行できます（得点は付きません）。</p>'}</div>${qrBox()}</section>`;
- if(G.ph==='q')return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${Q.length}</span><span class="ans" id="cnt"><b>${A.size}</b><small>/ ${ps.length}人が回答</small></span><span class="timer" id="tm">${Math.ceil(leftSec())}</span></div>
+ if(G.ph==='q')return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${NQ()}</span><span class="ans" id="cnt"><b>${A.size}</b><small>/ ${ps.length}人が回答</small></span><span class="timer" id="tm">${Math.ceil(leftSec())}</span></div>
  <div class="abar"><i id="abar" style="width:${ps.length?A.size/ps.length*100:0}%"></i></div><div class="qtext pop">${esc(q.q)}</div>${q.img?`<img class="qimg pop" src="${esc(q.img)}" alt="">`:''}<div class="tiles">${q.c.map((c,i)=>tile(i,c)).join('')}</div>
  ${SOLO?`<p class="lead solo">${A.has('me')?'回答しました。みんなの回答を待っています…':'答えのボタンを押してください（早いほど高得点）'}</p>`:''}<div class="row" style="margin-top:16px"><button data-act="next">締め切る</button></div></section>`;
- if(G.ph==='rev'){const d=dist(),t=Math.max(1,A.size);return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${Q.length}　<span class="susl">正解は……</span><span class="rvl">${q.all?'全部正解！':'正解は '+L[q.a]}</span></span><span class="lead rvl">${SOLO&&P.get('me')?(P.get('me').ok?`あなた：正解！ +${P.get('me').gain}点`:'あなた：ざんねん'):A.size+'人 回答'}</span></div>
+ if(G.ph==='rev'){const d=dist(),t=Math.max(1,A.size);return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${NQ()}　<span class="susl">正解は……</span><span class="rvl">${q.all?'全部正解！':'正解は '+L[q.a]}</span></span><span class="lead rvl">${SOLO&&P.get('me')?(P.get('me').ok?`あなた：正解！ +${P.get('me').gain}点`:'あなた：ざんねん'):A.size+'人 回答'}</span></div>
  <div class="qtext">${esc(q.q)}</div>${q.img?`<img class="qimg sm" src="${esc(q.img)}" alt="">`:''}<div class="tiles rv">${q.c.map((c,i)=>`<div class="tile t${i} ${isOK(q,i)?'ok':'dim'}"><i>${L[i]}</i><span>${esc(c)}</span><span class="cnt">${d[i]}人</span><span class="fill" style="width:${d[i]/t*100}%"></span></div>`).join('')}</div>
- <div class="row" style="margin-top:16px"><button data-act="next">${G.qi>=Q.length-1?'結果発表へ':'ランキングへ'}</button></div></section>`}
+ <div class="row" style="margin-top:16px"><button data-act="next">${G.qi>=NQ()-1?'結果発表へ':'ランキングへ'}</button></div></section>`}
  if(G.ph==='rank'){const r=ranked().slice(0,5);return `<section class="pop"><h1>第${G.qi+1}問までのランキング</h1>
  <div class="rank anim pre" id="rk">${r.length?r.map((p,i)=>{const o=prevRank.get(p.key),oi=o?Math.min(o.i,5):5,mv=o?o.i-i:0,from=o?o.score:0;return `<div style="--dy:${oi-i}" data-from="${from}" data-to="${p.score}"><b>${i+1}位</b><span>${avatar(p.av,44)}${esc(p.nick)}<small class="gain">${p.gain?'+'+p.gain:''}</small></span><span><em class="sc" style="font-style:normal">${from.toLocaleString()}</em>点<small class="mv">${mv>0?'▲'+mv:''}</small></span></div>`}).join(''):'<p>まだ参加者がいません。</p>'}</div>
  <button data-act="next">第${G.qi+2}問へ</button></section>`}
