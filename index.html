@@ -333,8 +333,45 @@ const M=(()=>{
    MELD:{0:72,2:76,4:79,6:84,8:83,10:79,12:76,14:79,16:74,18:79,20:83,22:86,24:84,26:83,28:79,30:74,32:76,34:81,36:84,38:88,40:86,42:84,44:81,46:84,48:77,50:81,52:84,54:89,56:88,58:84,60:83,62:79}},
   matsuri:{name:'お祭り（和風）',bass:'triangle',lead:{type:'triangle',det:4,vib:1},drum:'taiko',
    SONG:{lobby:{bpm:116,sw:.08,ch:[[50,P4],[45,P4],[47,[0,3,7]],[50,P4]]},q:{bpm:126,sw:0,ch:[[50,P4],[48,P4],[45,P4],[47,P4]]},rank:{bpm:112,sw:.1,ch:[[50,P4],[45,P4],[47,[0,3,7]],[50,P4]]},win:{bpm:120,sw:.08,ch:[[50,P4],[43,P4],[45,P4],[50,P4]]}},
-   MELD:{0:74,2:76,4:79,8:76,10:74,12:71,16:69,18:71,20:74,24:76,28:74,32:79,34:81,36:83,40:81,42:79,44:76,48:74,50:76,52:74,54:71,56:69,60:74}}
+   MELD:{0:74,2:76,4:79,8:76,10:74,12:71,16:69,18:71,20:74,24:76,28:74,32:79,34:81,36:83,40:81,42:79,44:76,48:74,50:76,52:74,54:71,56:69,60:74}},
+  rock:{name:'ロック',bass:'sawtooth',bp:'roll8',lead:{type:'sawtooth',det:10,vib:1},drum:'rock',
+   SONG:{lobby:{bpm:140,sw:0,ch:[[52,[0,3,7]],[48,[0,4,7]],[50,[0,4,7]],[47,[0,3,7]]]},q:{bpm:146,sw:0,ch:[[52,[0,3,7]],[48,[0,4,7]],[50,[0,4,7]],[47,[0,3,7]]]},rank:{bpm:132,sw:0,ch:[[52,[0,3,7]],[48,[0,4,7]],[50,[0,4,7]],[47,[0,3,7]]]},win:{bpm:150,sw:0,ch:[[52,[0,3,7]],[48,[0,4,7]],[50,[0,4,7]],[47,[0,3,7]]]}},
+   MELD:{0:76,2:79,4:81,6:83,8:81,10:79,12:76,14:74,16:76,18:79,20:84,22:83,24:79,28:76,32:74,34:78,36:81,38:86,40:81,42:78,44:74,48:83,50:81,52:78,54:74,56:71,58:74,60:78,62:83}},
+  jazz:{name:'ジャズ',bass:'triangle',bp:'walk',lead:{type:'triangle',det:3,vib:1},drum:'swing',
+   SONG:{lobby:{bpm:112,sw:.2,ch:[[48,MIN7],[53,DOM7],[46,MAJ7],[43,MIN7]]},q:{bpm:120,sw:.2,ch:[[48,MIN7],[53,DOM7],[46,MAJ7],[43,MIN7]]},rank:{bpm:104,sw:.2,ch:[[48,MIN7],[53,DOM7],[46,MAJ7],[43,MIN7]]},win:{bpm:120,sw:.18,ch:[[48,MIN7],[53,DOM7],[46,MAJ7],[43,MIN7]]}},
+   MELD:{0:75,3:74,6:72,8:70,10:72,12:75,14:79,16:77,19:75,22:74,24:72,28:69,32:70,34:74,36:77,38:81,40:79,44:77,48:74,50:77,52:79,54:82,56:81,60:79}},
+  edm:{name:'EDM',bass:'sawtooth',bp:'off',lead:{type:'sawtooth',det:14,vib:0},drum:'edm',
+   SONG:{lobby:{bpm:128,sw:0,ch:[[53,[0,3,7]],[49,[0,4,7]],[56,[0,4,7]],[51,[0,4,7]]]},q:{bpm:128,sw:0,ch:[[53,[0,3,7]],[49,[0,4,7]],[56,[0,4,7]],[51,[0,4,7]]]},rank:{bpm:122,sw:0,ch:[[53,[0,3,7]],[49,[0,4,7]],[56,[0,4,7]],[51,[0,4,7]]]},win:{bpm:130,sw:0,ch:[[53,[0,3,7]],[49,[0,4,7]],[56,[0,4,7]],[51,[0,4,7]]]}},
+   MELD:{0:77,2:80,4:84,6:80,8:77,10:80,12:84,14:85,16:80,18:77,20:80,22:85,24:84,26:80,28:77,30:73,32:72,34:75,36:80,38:84,40:80,42:75,44:72,46:75,48:75,50:79,52:82,54:87,56:82,58:79,60:75,62:79}},
+  latin:{name:'ラテン',bass:'sawtooth',bp:'syn',lead:{type:'square',det:5,vib:1},drum:'latin',
+   SONG:{lobby:{bpm:118,sw:.05,ch:[[55,[0,3,7]],[48,[0,3,7]],[50,DOM7],[55,[0,3,7]]]},q:{bpm:118,sw:.05,ch:[[55,[0,3,7]],[48,[0,3,7]],[50,DOM7],[55,[0,3,7]]]},rank:{bpm:112,sw:.05,ch:[[55,[0,3,7]],[48,[0,3,7]],[50,DOM7],[55,[0,3,7]]]},win:{bpm:122,sw:.05,ch:[[55,[0,3,7]],[48,[0,3,7]],[50,DOM7],[55,[0,3,7]]]}},
+   MELD:{0:79,2:82,3:81,6:79,8:74,10:79,12:82,14:86,16:84,18:82,19:79,22:75,24:72,26:75,28:79,30:84,32:81,34:78,35:81,38:84,40:86,42:84,44:81,46:78,48:79,50:74,52:70,54:74,56:79,60:79}}
  };
+ // 出題中の曲（12曲・すべてこのアプリのオリジナル）。問題ごとに別の曲が流れ、順番はゲームごとにシャッフル
+ // riff・arp の数字はそのときの和音の何番目の音か（4以上は1オクターブ上）。null は休み・のばし
+ const mi=[0,3,7],ma=[0,4,7];
+ const R1=[2,null,1,0,null,1,2,null,3,null,2,1,0,null,null,null],R2=[0,0,null,2,null,0,3,null,2,null,1,null,0,null,null,null],
+  R4=[3,null,null,2,null,null,1,null,2,null,null,3,null,4,null,null],R5=[0,null,1,null,2,null,null,null,3,null,2,null,1,null,null,null],
+  R6=[2,null,3,2,null,1,null,2,null,0,null,1,2,null,null,null],R7=[0,null,2,null,3,null,2,null,0,null,2,3,4,null,3,null],
+  R8=[null,2,null,3,null,null,2,1,null,0,null,null,1,null,null,null],R9=[0,null,0,1,2,null,2,null,3,null,2,null,1,null,null,null],
+  R10=[0,0,1,2,3,2,1,0,null,0,1,2,3,null,null,null];
+ const AU=[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],A8=[0,null,1,null,2,null,3,null,0,null,1,null,2,null,3,null],AP=[0,null,2,null,1,null,3,null,2,null,0,null,3,null,1,null];
+ const QT=[
+  {n:'スリル',root:57,bpm:132,ch:[[0,mi],[-4,ma],[3,ma],[-2,ma]],dr:'four',bs:'pump',arp:A8,stab:[0,3,6,10,12]},
+  {n:'ロック',root:52,bpm:146,ch:[[0,mi],[-4,ma],[-2,ma],[-5,ma]],dr:'rock',bs:'roll8',riff:R2,lw:'sawtooth',ld:10,lo:12,stab:[0,8]},
+  {n:'ディスコ',root:50,bpm:124,ch:[[0,MIN7],[5,MIN7],[7,DOM7],[0,MIN7]],dr:'disco',bs:'disco',stab:[2,6,10,14],riff:R4,lw:'square',ld:6,lo:12},
+  {n:'8ビット',root:48,bpm:150,ch:[[0,ma],[7,ma],[9,mi],[5,ma]],dr:'chip',bs:'oct',bw:'square',arp:AU,ao:12,riff:R1,lw:'square',lo:24},
+  {n:'お祭り',root:50,bpm:124,ch:[[0,P4],[-2,P4],[-5,P4],[-3,P4]],dr:'taiko',bs:'pump',bw:'triangle',riff:R5,lw:'triangle',lo:24,ld:4},
+  {n:'ラテン',root:55,bpm:118,sw:.05,ch:[[0,mi],[5,mi],[7,DOM7],[0,mi]],dr:'latin',bs:'syn',riff:R6,lw:'triangle',lo:24,stab:[3,6,11]},
+  {n:'EDM',root:53,bpm:128,ch:[[0,mi],[-4,ma],[3,ma],[-2,ma]],dr:'edm',bs:'off',pad:1,riff:R7,lw:'sawtooth',ld:12,lo:12},
+  {n:'ジャズ',root:48,bpm:120,sw:.22,ch:[[0,MIN7],[5,DOM7],[-2,MAJ7],[-5,MIN7]],dr:'swing',bs:'walk',bw:'triangle',stab:[4,11],sw2:'triangle',riff:R8,lw:'triangle',lo:24},
+  {n:'ブレイクビーツ',root:48,bpm:110,ch:[[0,mi],[-4,ma],[-2,ma],[-5,mi]],dr:'break',bs:'syn',arp:AP,aw:'triangle',riff:R1,lw:'square',lo:12,ld:5},
+  {n:'サスペンス',root:47,bpm:96,ch:[[0,mi],[-4,ma],[-7,mi],[-5,ma]],dr:'half',bs:'off',pad:1,arp:AU,aw:'sawtooth',ao:12},
+  {n:'マーチ',root:53,bpm:120,ch:[[0,ma],[7,ma],[9,mi],[5,ma]],dr:'march',bs:'walk',riff:R9,lw:'square',lo:24,stab:[0,8]},
+  {n:'サーフ',root:52,bpm:164,ch:[[0,ma],[5,ma],[7,ma],[0,ma]],dr:'rock',bs:'roll8',riff:R10,lw:'sawtooth',lo:12,ld:14}
+ ];
+ let qt=0,qord=QT.map((_,i)=>i);
+ const shuffleQ=()=>{for(let i=qord.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qord[i],qord[j]]=[qord[j],qord[i]]}};shuffleQ();
  let sty=STY[store.get('bq.sty','pop')]?store.get('bq.sty','pop'):'pop',SONG,MELD,MK,MLEN,X;
  function setSty(k){sty=STY[k]?k:'pop';X=STY[sty];SONG=X.SONG;MELD=X.MELD;MK=Object.keys(MELD).map(Number).sort((a,b)=>a-b);MLEN={};MK.forEach((k,j)=>{MLEN[k]=((MK[j+1]??64)-k)})}
  setSty(sty);
@@ -373,21 +410,53 @@ const M=(()=>{
  function timp(t,n=41,vol=.5){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz(n)*1.04,t);o.frequency.exponentialRampToValueAtTime(hz(n),t+.08);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(g);g.connect(out);o.start(t);o.stop(t+1.2);noise(t,.08,vol*.25,'lowpass',400,{rs:.3})}
  const brass=(t,ns,dur,vol=.035)=>ns.forEach(n=>{v(t,n,dur,{type:'sawtooth',vol,cut:700,sweep:5,att:.04,det:9,rs:.4,send:.15});v(t,n-12,dur,{type:'sawtooth',vol:vol*.6,cut:500,sweep:4,att:.05})});
  const bell=(t,n,vol=.05)=>{v(t,n,1.4,{type:'sine',vol,to:out,rs:.5,send:.3,att:.002});v(t,n+19,.6,{type:'sine',vol:vol*.3,to:out,att:.002})};
- function stepPlay(name,i,t,sd){
-  const S=SONG[name],[root,iv]=S.ch[(i>>4)%4],k=i%16;
-  if(name==='q'){
-   const p=1-qf,hot=qf<.25;
-   if(k%4===0)kick(t,.9);
-   if(k===4||k===12)clap(t,.22);
-   hat(t,k%4===2?.08:.03,k%4===2);
-   if(k%4===0)v(t,k%8===0?100:95,.04,{type:'sine',vol:hot?.16:.1,to:out,cut:12000});
-   v(t,root-12+(k%2?12:0),sd*.9,{type:X.bass==='triangle'?'sawtooth':X.bass,vol:X.bass==='square'?.045:.075,cut:350+1500*p,q:5});if(X.drum==='taiko'&&(k===0||k===10))taiko(t,.8);
-   if(k===0||k===3||k===6||k===10||k===12)iv.forEach(x=>v(t,root+12+x,sd*.8,{type:'sawtooth',vol:.022,cut:1800+2500*p,det:6,rs:.2}));
-   if(k%2===0)v(t,root+24+iv[(k/2)%iv.length]+(k>=8?12:0),sd*.7,{type:'square',vol:.02,cut:2500+3000*p,send:.3});
-   if(hot){if(k%2===1)clap(t,.08+.14*(1-qf/.25));if(k===0)noise(t,sd*16,.07,'bandpass',800,{to2:7000,rise:true})}
-   return;
+ const sn=(t,vol=.3)=>{noise(t,.16,vol,'bandpass',1900,{q:.8,rs:.25});v(t,55,.08,{type:'triangle',vol:vol*.4,to:out,cut:3000})};
+ const wood=(t,n,vol=.07)=>v(t,n,.05,{type:'sine',vol,to:out,att:.001,cut:12000});
+ const conga=(t,n,vol=.16)=>v(t,n,.2,{type:'sine',vol,to:out,att:.002,cut:4000});
+ function drum(ty,k,t,bar){
+  switch(ty){
+   case 'four':if(k%4===0)kick(t,.9);if(k===4||k===12)clap(t,.3);hat(t,k%4===2?.08:.025,k%4===2);break;
+   case 'disco':if(k%4===0)kick(t,.9);if(k===4||k===12)clap(t,.3);hat(t,k%4===2?.11:.03,k%4===2);if(k%2===1)noise(t,.03,.04,'bandpass',6000);break;
+   case 'edm':if(k%4===0)kick(t,1);if(k===4||k===12)clap(t,.32);if(k%4===2)hat(t,.12,true);else hat(t,.02);if(bar%4===3&&k>=8)clap(t,.05+.03*(k-8));break;
+   case 'rock':if(k===0||k===8||k===10)kick(t,.95);if(k===4||k===12)sn(t,.34);if(k%2===0)hat(t,.05);if(k===0&&bar%4===0)crash(t,.2);break;
+   case 'break':if(k===0||k===7||k===10)kick(t,.9);if(k===4||k===12)sn(t,.32);if(k===9||k===15)sn(t,.08);hat(t,k%2?.02:.05);break;
+   case 'half':if(k===0||k===11)kick(t,.9);if(k===8)sn(t,.35);hat(t,[.05,.02,.03][k%3]);break;
+   case 'swing':if(k===0||k===8)kick(t,.45);if(k%4===0||k%4===3)noise(t,.25,k%4===0?.06:.04,'highpass',6000,{rs:.2});if(k===4||k===12)noise(t,.08,.07,'bandpass',2500);break;
+   case 'march':if(k===0||k===8)kick(t,.8);if([4,6,7,12,14,15].includes(k))sn(t,k%2?.14:.26);if(k===0)noise(t,.5,.08,'highpass',6000,{rs:.3});break;
+   case 'latin':if(k===0||k===6||k===8||k===14)kick(t,.7);if([0,3,6,10,12].includes(k))wood(t,96);if(k===2||k===7||k===11||k===15)conga(t,k===7||k===15?62:67);hat(t,.03);if(k%4===2)noise(t,.06,.05,'highpass',7000);break;
+   case 'chip':if(k%4===0)kick(t,.6);if(k===4||k===12)noise(t,.08,.18,'highpass',1500);if(k%2===1)noise(t,.02,.05,'highpass',8000);break;
+   case 'taiko':if(k===0||k===6||k===8||k===11||k===14)taiko(t,k===0?1:.75);if(k===4||k===12)noise(t,.06,.2,'highpass',2500);if(k%2===0)v(t,k%4===0?96:91,.08,{type:'square',vol:.018,cut:9000,rs:.3});break;
   }
-  if(X.drum==='taiko'){
+ }
+ function bassLine(ty,k,t,sd,r,iv,wave,p){
+  const c=wave==='square'?2500:400+1100*p,B=(n,d,vol)=>v(t,n,d,{type:wave,vol:vol*(wave==='square'?.6:wave==='triangle'?1.7:1),cut:c,q:4});
+  switch(ty){
+   case 'pump':if(k%2===0)B(r-12+(k%4===2?12:0),sd*1.2,.08);break;
+   case 'oct':B(r-12+(k%2?12:0),sd*.9,.07);break;
+   case 'walk':if(k%4===0)B(r-12+[0,iv[1],iv[2],iv[1]+12>iv[2]+5?iv[2]+2:iv[1]][k/4],sd*3.6,.09);break;
+   case 'syn':if([0,3,6,8,11,14].includes(k))B(r-12+(k===14?12:0),sd*1.5,.085);break;
+   case 'off':if(k%4===2)B(r-12,sd*1.8,.09);break;
+   case 'roll8':if(k%2===0)B(r-12,sd*1.4,.085);break;
+   case 'disco':if(k%2===0||k===7||k===15)B(r-12+[0,12,0,7,12,0,10,12][(k>>1)%8],sd*.9,.08);break;
+  }
+ }
+ function qStep(i,t,sd){
+  const T=QT[qt],bar=i>>4,k=i%16,[deg,iv]=T.ch[bar%4],r=T.root+deg,p=1-qf,hot=qf<.25,nt=a=>iv[a%iv.length]+12*Math.floor(a/iv.length);
+  drum(T.dr,k,t,bar);
+  if(k%4===0)v(t,k%8===0?100:95,.03,{type:'sine',vol:hot?.14:.06,to:out,cut:12000});
+  bassLine(T.bs,k,t,sd,r,iv,T.bw||'sawtooth',p);
+  if(T.stab&&T.stab.includes(k))iv.slice(0,3).forEach(x=>v(t,r+12+x,sd*.8,{type:T.sw2||'sawtooth',vol:T.sw2?.04:.02,cut:1600+2600*p,det:6,rs:.2}));
+  if(T.pad&&k===0)iv.forEach(x=>v(t,r+12+x,sd*16,{vol:.014,cut:1500+1500*p,att:.08,det:12,rs:.35}));
+  if(T.arp){const a=T.arp[k];if(a!=null)v(t,r+(T.ao||24)+nt(a),sd*.7,{type:T.aw||'square',vol:T.aw==='triangle'?.04:.018,cut:2500+3500*p,send:.3})}
+  if(T.riff){const L=T.riff.length,a=T.riff[i%L];if(a!=null){let d=1;while(d<4&&T.riff[(i+d)%L]==null)d++;
+   v(t,r+(T.lo||12)+nt(a),sd*d*.9,{type:T.lw,vol:T.lw==='triangle'?.06:.03,cut:2200+3000*p,att:.01,det:T.ld||0,send:.25,rs:.2,vib:d>2?1:0})}}
+  if(hot){if(k%2===1)clap(t,.07+.12*(1-qf/.25));if(k===0)noise(t,sd*16,.07,'bandpass',800,{to2:7000,rise:true})}
+ }
+ function stepPlay(name,i,t,sd){
+  if(name==='q'){qStep(i,t,sd);return}
+  const S=SONG[name],[root,iv]=S.ch[(i>>4)%4],k=i%16;
+  if(!['taiko','chip','four','disco'].includes(X.drum))drum(X.drum,k,t,i>>4);
+  else if(X.drum==='taiko'){
    if(k===0||k===8||k===11||(k===14&&(i>>4)%2))taiko(t,k===0?1:.75);
    if(k===4||k===12)noise(t,.06,.2,'highpass',2500);
    if(k%2===0)v(t,k%4===0?96:91,.08,{type:'square',vol:.018,cut:9000,rs:.3});
@@ -402,7 +471,8 @@ const M=(()=>{
    else if(k%4===2)hat(t,.07,true);else hat(t,.022);
   }
   // ベース：裏打ちのオクターブ
-  if(X.drum==='disco'){if(k%2===0||k===7||k===15)v(t,root-12+([0,12,0,7,12,0,10,12][(k>>1)%8]),sd*.9,{type:'sawtooth',vol:.08,cut:900,q:4})}
+  if(X.bp)bassLine(X.bp,k,t,sd,root,iv,X.bass,1);
+  else if(X.drum==='disco'){if(k%2===0||k===7||k===15)v(t,root-12+([0,12,0,7,12,0,10,12][(k>>1)%8]),sd*.9,{type:'sawtooth',vol:.08,cut:900,q:4})}
   else if(k%2===0)v(t,root-12+(k%4===2?12:0),sd*1.2,{type:X.bass,vol:X.bass==='square'?.045:X.bass==='triangle'?.14:.08,cut:X.bass==='square'?2500:700,q:3});
   // パッド（キックに合わせてうねる）
   if(k===0)iv.forEach(x=>v(t,root+12+x,sd*16,{vol:.017,cut:1800,att:.05,det:12,rs:.35}));
@@ -430,7 +500,7 @@ const M=(()=>{
  function cut(){cur=null;if(!lb)return;const b=lb,t=ctx.currentTime;lb=null;[b.o,b.r,b.d].forEach(g=>g.gain.setTargetAtTime(0,t,.03));setTimeout(()=>[b.o,b.r,b.d].forEach(g=>g.disconnect()),AHEAD*1000+1500)}
  function begin(name){cut();const g=to=>{const x=ctx.createGain();x.connect(to);return x},o=g(out);lb={o,du:g(o),r:g(rvb),d:g(dly)};cur=name;st=0;nx=ctx.currentTime+.08;pump()}
  function pump(){
-  if(!ctx||!cur||!lb)return;const S=SONG[cur],sd=60/(cur==='q'?126+50*(1-qf):S.bpm)/4,now=ctx.currentTime;
+  if(!ctx||!cur||!lb)return;const S=cur==='q'?{bpm:QT[qt].bpm*(1+.3*(1-qf)),sw:QT[qt].sw||0}:SONG[cur],sd=60/S.bpm/4,now=ctx.currentTime;
   while(nx<now){nx+=sd;st=(st+1)%64}
   const keep=[out,bus,duck,rvb,dly];out=lb.o;bus=duck=lb.du;rvb=lb.r;dly=lb.d;
   try{while(nx<now+AHEAD){stepPlay(cur,st,nx+(st%2?S.sw*sd:0),sd);nx+=sd;st=(st+1)%64}}finally{[out,bus,duck,rvb,dly]=keep}
@@ -439,7 +509,9 @@ const M=(()=>{
  function chord(t,ns,dur,vol=.04){ns.forEach(n=>{v(t,n,dur,{vol,cut:3200,att:.01,det:7,rs:.45,sweep:.4});v(t,n,dur*.6,{type:'square',vol:vol*.5,cut:2500})})}
  return{
   init,
-  loop(name){init();if(name==='q')qf=1;if(!ctx||cur===name)return;begin(name)},
+  loop(name,n){init();let nq=qt;if(name==='q'){nq=qord[(Number(n)||0)%QT.length];if(cur!=='q'||nq!==qt)qf=1}if(!ctx||(cur===name&&nq===qt))return;qt=nq;begin(name)},
+  shuffle(){shuffleQ()},
+  get qname(){return QT[qt].n},
   time(f){qf=Math.max(0,Math.min(1,f))},
   stop(){cut()},
   pop(){if(!ctx)return;const t=ctx.currentTime+.01;v(t,91,.09,{type:'sine',vol:.09,to:out});v(t+.04,98,.08,{type:'sine',vol:.06,to:out})},
@@ -664,7 +736,7 @@ function finale(){
  tm(()=>{spotOut();applyFin(1);confetti()},29500);
  tm(()=>{if(role==='host'&&G.ph==='end')M.loop('win')},30000);
 }
-function bgm(){if(role!=='host'){M.stop();return}({lobby:()=>M.loop('lobby'),q:()=>M.loop('q'),rank:()=>M.loop('rank')})[G.ph]?.()}
+function bgm(){if(role!=='host'){M.stop();return}({lobby:()=>M.loop('lobby'),q:()=>M.loop('q',G.qi),rank:()=>M.loop('rank')})[G.ph]?.()}
 let lastTick=99;
 
 const now=()=>Date.now()+offset; // サーバー時刻
@@ -724,12 +796,12 @@ function reveal(){
  render();tm(()=>{send();if(q.all)allFx()},5600);tm(()=>{if(role==='host'&&G.ph==='rev')M.loop('rank')},7600);
 }
 const CPU=[['ロボ太','3a1k2'],['ロボ子','b7e04'],['ロボ吉','6c3b9']];
-function soloBegin(){clearTM();SOLO=true;prevRank=new Map();G={ph:'lobby',fs:0,qi:-1,t0:0,lim:20,ep:now()};P.clear();A.clear();role='host';
+function soloBegin(){clearTM();M.shuffle();SOLO=true;prevRank=new Map();G={ph:'lobby',fs:0,qi:-1,t0:0,lim:20,ep:now()};P.clear();A.clear();role='host';
  P.set('me',{key:'me',nick:nick||'あなた',av,score:0,gain:0,ok:null});CPU.forEach(([n,a],k)=>P.set('cpu'+k,{key:'cpu'+k,nick:n,av:a,score:0,gain:0,ok:null}));
  M.init();musUI();startQ(0)}
 function cpuPlan(){if(!SOLO)return;const q=Q[G.qi],qi=G.qi;CPU.forEach((_,k)=>{const key='cpu'+k,ms=(1.5+Math.random()*G.lim*.75)*1000;
  tm(()=>{if(G.ph!=='q'||G.qi!==qi||A.has(key))return;const ok=!q.all&&Math.random()<[.75,.55,.4][k];let c=q.a;if(!ok){const w=[0,1,2,3].filter(x=>(q.all||x!==q.a)&&x<q.c.length);c=w[Math.floor(Math.random()*w.length)]}A.set(key,{c,ms:now()-G.t0});updCnt()},ms)})}
-function hostBegin(){SOLO=false;clearTM();KICK={};kickAsk='';prevRank=new Map();G={ph:'lobby',fs:0,qi:-1,t0:0,lim:20,ep:now()};P.clear();A.clear();role='host';M.init();bgm();musUI();listenPlayers();syncPlayers();send();render()}
+function hostBegin(){SOLO=false;clearTM();M.shuffle();KICK={};kickAsk='';prevRank=new Map();G={ph:'lobby',fs:0,qi:-1,t0:0,lim:20,ep:now()};P.clear();A.clear();role='host';M.init();bgm();musUI();listenPlayers();syncPlayers();send();render()}
 function listenPlayers(){if(!db||plRef)return;plRef=db.ref(R+'/players');plRef.on('value',s=>{PL=s.val()||{};onPlayers()},()=>{})}
 function claim(pin,act){
  if(!cfgOK()){hostOK=true;go(act);return}
