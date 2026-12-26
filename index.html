@@ -907,7 +907,14 @@ function render(){
  if(role==='host'&&G.ph==='rank')animRank();
  if(role==='host'&&G.ph==='end')applyFin(0);
  playerFx();
+ fitSoon();
 }
+// 選択肢の文字が長くてマスに収まらないときは、収まるまで文字を小さくする
+function fitTiles(){document.querySelectorAll('.tiles .tile').forEach(t=>{t.style.fontSize='';const sp=t.querySelector('span');let fs=parseFloat(getComputedStyle(t).fontSize),n=0;
+ const over=()=>t.scrollHeight>t.clientHeight+1||(sp&&sp.scrollWidth>sp.clientWidth+1);
+ while(over()&&fs>11&&n<30){fs*=.92;t.style.fontSize=fs+'px';n++}})}
+let fitRaf=0;function fitSoon(){cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitTiles();setTimeout(fitTiles,300)})}
+window.addEventListener('resize',fitSoon);document.addEventListener('load',e=>{if(e.target.tagName==='IMG')fitSoon()},true);
 function setConn(){
  if(netErr){conn.textContent=netErr;return}
  if(!cfgOK()){conn.textContent='スマホ接続なし（Firebase未設定）';return}
