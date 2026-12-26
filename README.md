@@ -14,5 +14,5 @@ Firebase の設定値（apiKey など）は公開を前提とした値。書き�
 ## 使っている素材のライセンス
 - `dicebear.js`：DiceBear 9.4.3（コードは MIT License。全文はファイルの先頭）。絵柄は Lorelei（Lisa Wischofsky）・Notionists（Zoish）・Open Peeps（Pablo Stanley）・Pixel Art・Thumbs（DiceBear）で、すべて CC0 1.0
 - `img/chara_*.png`：自社のキャラクター（住太君・ひらにゃん・かっちゃん・ゆげまる。広告戦略室のチラシ、ZUTTO道場のお知らせ、Drive「キャラクター」フォルダ、インスタの投稿から切り出した）
-- `img/chara_logo_*.png`：自社ブランドのロゴマーク（バナナ住宅・楽ちん住宅・買っちゃいます不動産・ZUTTO道場・KOKOMO保育園・さくらハウジング。社内のDriveと sales-tools のロゴから作った）。社内の忘年会用に使う
+- `img/chara_logo_*.png`：自社ブランドのロゴマーク（バナナ住宅・楽ちん住宅・買っちゃいます不動産・ZUTTO道場・KOKOMO保育園・さくらハウジング。社内のDriveと sales-tools のロゴ、ZUTTO道場は公式サイト zutto-dojo.com のロゴマークから作った）。社内の忘年会用に使う
 - 「いつもの」のキャラクター、BGM、効果音はこのアプリのオリジナル
