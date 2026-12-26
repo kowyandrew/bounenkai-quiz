@@ -232,6 +232,11 @@ body{background:transparent}
 [data-role=host] .lobby .big{font-size:calc(7*var(--u))}
 [data-role=host] .lobby .chips{flex:1 1 0;min-height:0;overflow-y:auto;align-content:flex-start;font-size:calc(2.1*var(--u));gap:calc(.8*var(--u));margin:calc(1*var(--u)) 0 0}
 [data-role=host] .lobby .chips span{gap:calc(.6*var(--u));padding:calc(.4*var(--u)) calc(1.4*var(--u)) calc(.4*var(--u)) calc(.4*var(--u))}
+[data-role=host] .lobby .chips span{cursor:pointer;transition:background .2s}[data-role=host] .lobby .chips span:hover{background:rgba(255,255,255,.28)}
+.chips span.ask{background:#e2462c!important;color:#fff;animation:shake .4s}.chips span em{font-style:normal;font-size:.55em;margin-left:.6em;background:#fff;color:#e2462c;border-radius:999px;padding:.15em .6em}
+.kicknote{color:#fff;opacity:.75;margin:4px 0 0}
+.kickout{position:fixed;left:50%;top:40%;z-index:12;transform:translate(-50%,-50%);pointer-events:none;font-size:clamp(40px,7vw,96px);font-weight:900;color:#fff;-webkit-text-stroke:3px #1b1b2f;paint-order:stroke fill;text-shadow:6px 6px 0 #1b1b2f;white-space:nowrap;animation:kickout 1.6s ease-out forwards}
+@keyframes kickout{0%{transform:translate(-50%,-50%) scale(0) rotate(-20deg);opacity:0}15%{transform:translate(-50%,-50%) scale(1.2) rotate(4deg);opacity:1}25%,75%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-120%) scale(.9);opacity:0}}
 [data-role=host] .lobby .chips .av{width:calc(4.2*var(--u));height:calc(4.2*var(--u));background:#fff;border-radius:50%}
 [data-role=host] .qr{width:calc(34*var(--u));align-self:center}
 [data-role=host] .rank{gap:calc(.9*var(--u));margin:0}
@@ -300,6 +305,8 @@ let role='home',confirmReset=false,SOLO=false;
 let nick=store.get('bq.nick','');
 // 司会側
 let G={ph:'lobby',qi:-1,t0:0,lim:20,ep:0};
+// 司会が抜かした参加者（このゲームのあいだ参加できない）
+let KICK={},kickAsk='',kickMsg='';
 const P=new Map(),A=new Map();
 // 参加者側
 let S=null,myAns=null;
@@ -660,13 +667,14 @@ let lastTick=99;
 
 const now=()=>Date.now()+offset; // サーバー時刻
 const ranked=()=>[...P.values()].sort((x,y)=>y.score-x.score);
-const present=()=>SOLO?[...P.values()].map(p=>({key:p.key,nick:p.nick,av:p.av})):Object.entries(PL).filter(([k,p])=>k!==uid&&p&&p.on===true&&typeof p.nick==='string'&&p.nick).map(([k,p])=>({key:k,nick:p.nick.slice(0,12),av:String(p.av||'').slice(0,24)}));
+const present=()=>SOLO?[...P.values()].map(p=>({key:p.key,nick:p.nick,av:p.av})):Object.entries(PL).filter(([k,p])=>k!==uid&&!KICK[k]&&p&&p.on===true&&typeof p.nick==='string'&&p.nick).map(([k,p])=>({key:k,nick:p.nick.slice(0,12),av:String(p.av||'').slice(0,24)}));
 function dist(){const d=[0,0,0,0];A.forEach(v=>{if(d[v.c]!=null)d[v.c]++});return d}
 function leftSec(){return Math.min(G.lim,Math.max(0,G.lim-(now()-G.t0)/1000))}
 const cfgOK=()=>!!(FB.apiKey&&FB.databaseURL&&typeof firebase!=='undefined');
 
 function state(){
  const q=Q[G.qi],s={ph:G.ph==='end'&&G.fs<3?'fin':G.ph,ep:G.ep,qi:G.qi,n:Q.length};
+ if(Object.keys(KICK).length)s.kick=KICK;
  if(q&&G.ph!=='lobby'){s.q=q.q;s.ch=q.c}
  if(G.ph==='q'){s.dl=G.t0+G.lim*1000;s.lim=G.lim}
  if(G.ph==='rev'){s.cor=q.a;if(q.all)s.all=1;s.dist=dist()}
@@ -683,7 +691,7 @@ function send(){if(SOLO)return;if(!db||!hostOK||role!=='host')return;const s=sta
 function syncPlayers(){
  if(SOLO)return;
  for(const [key,p] of Object.entries(PL)){
-  if(key===uid||!p||typeof p.nick!=='string'||!p.nick)continue;
+  if(key===uid||KICK[key]||!p||typeof p.nick!=='string'||!p.nick)continue;
   const n=p.nick.slice(0,12),o=P.get(key);
   const pav=String(p.av||'').slice(0,24);if(o){o.nick=n;o.av=pav}else if(p.on===true)P.set(key,{key,nick:n,av:pav,score:0,gain:0,ok:null});else continue;
   const a=p.a;
@@ -719,7 +727,7 @@ function soloBegin(){clearTM();SOLO=true;prevRank=new Map();G={ph:'lobby',fs:0,q
  M.init();musUI();startQ(0)}
 function cpuPlan(){if(!SOLO)return;const q=Q[G.qi],qi=G.qi;CPU.forEach((_,k)=>{const key='cpu'+k,ms=(1.5+Math.random()*G.lim*.75)*1000;
  tm(()=>{if(G.ph!=='q'||G.qi!==qi||A.has(key))return;const ok=!q.all&&Math.random()<[.75,.55,.4][k];let c=q.a;if(!ok){const w=[0,1,2,3].filter(x=>(q.all||x!==q.a)&&x<q.c.length);c=w[Math.floor(Math.random()*w.length)]}A.set(key,{c,ms:now()-G.t0});updCnt()},ms)})}
-function hostBegin(){SOLO=false;clearTM();prevRank=new Map();G={ph:'lobby',fs:0,qi:-1,t0:0,lim:20,ep:now()};P.clear();A.clear();role='host';M.init();bgm();musUI();listenPlayers();syncPlayers();send();render()}
+function hostBegin(){SOLO=false;clearTM();KICK={};kickAsk='';prevRank=new Map();G={ph:'lobby',fs:0,qi:-1,t0:0,lim:20,ep:now()};P.clear();A.clear();role='host';M.init();bgm();musUI();listenPlayers();syncPlayers();send();render()}
 function listenPlayers(){if(!db||plRef)return;plRef=db.ref(R+'/players');plRef.on('value',s=>{PL=s.val()||{};onPlayers()},()=>{})}
 function claim(pin,act){
  if(!cfgOK()){hostOK=true;go(act);return}
@@ -736,7 +744,7 @@ function vHome(){
  <h1>忘年会クイズ大会</h1><p class="lead">スマホで4択に答える早押しクイズ。早く正解するほど高得点です。</p>
  <svg viewBox="0 0 400 300" aria-hidden="true"><g transform="rotate(-6 200 150)"><rect x="40" y="40" width="150" height="100" rx="22" fill="var(--a)"/><rect x="210" y="40" width="150" height="100" rx="22" fill="var(--b)"/><rect x="40" y="160" width="150" height="100" rx="22" fill="var(--c)"/><rect x="210" y="160" width="150" height="100" rx="22" fill="var(--d)"/><g fill="#fff" font-family="M PLUS Rounded 1c,sans-serif" font-weight="800" font-size="56" text-anchor="middle"><text x="115" y="110">A</text><text x="285" y="110">B</text><text x="115" y="230">C</text><text x="285" y="230">D</text></g><rect x="40" y="40" width="150" height="100" rx="22" fill="none" stroke="var(--gold)" stroke-width="8"/></g><g fill="var(--gold)"><circle cx="30" cy="30" r="7"/><circle cx="378" cy="62" r="5"/><circle cx="370" cy="268" r="8"/><circle cx="22" cy="250" r="5"/><rect x="190" y="8" width="14" height="6" rx="3" transform="rotate(30 197 11)"/><rect x="200" y="284" width="14" height="6" rx="3" transform="rotate(-20 207 287)"/></g></svg>
  </div><div class="cards">
- <form class="card" id="joinf"><h2>参加する</h2><p class="note">キャラクターとニックネームは画面のランキングに出ます。</p>${avEdit()}<div class="row"><input id="nick" maxlength="12" placeholder="ニックネーム（12文字まで）" value="${esc(nick)}" autocomplete="nickname"><button>参加する</button></div></form>
+ <form class="card" id="joinf"><h2>参加する</h2><p class="note">キャラクターとニックネームは画面のランキングに出ます。</p>${kickMsg?`<p class="note" style="color:#e2462c;font-weight:800">${kickMsg}</p>`:''}${avEdit()}<div class="row"><input id="nick" maxlength="12" placeholder="ニックネーム（12文字まで）" value="${esc(nick)}" autocomplete="nickname"><button>参加する</button></div></form>
  ${host}</div></section>`;
 }
 
@@ -750,7 +758,7 @@ function vHost(){
  if(G.ph==='lobby')return `<section class="pop lobby"><div><h1>参加者を待っています</h1>
  <p class="lead">右のQRコードをスマホで読み取り、ニックネームを入れて「参加する」を押してください。ログインはいりません。</p>
  <div class="row"><span class="big" id="lbn">${ps.length}</span><span class="lead">人が参加中</span></div>
- <div class="chips" id="lbc">${lobbyChips(ps)}</div>
+ <div class="chips" id="lbc">${lobbyChips(ps)}</div>${db?'<p class="note kicknote">名前を2回押すと、その人を抜かせます（罰ゲームなどに）</p>':''}
  <div class="row"><button data-act="next">スタート（全${Q.length}問）</button><button class="sub" data-act="edit">問題を編集</button><button class="sub" data-act="home">ホームへ</button></div>
  ${db?'':'<p class="note">スマホとはつながっていません。スクリーンだけで進行できます（得点は付きません）。</p>'}</div>${qrBox()}</section>`;
  if(G.ph==='q')return `<section><div class="bar"><span class="lead">第${G.qi+1}問 / ${Q.length}</span><span class="ans" id="cnt"><b>${A.size}</b><small>/ ${ps.length}人が回答</small></span><span class="timer" id="tm">${Math.ceil(leftSec())}</span></div>
@@ -805,7 +813,7 @@ function vEdit(){
 }
 
 // 待ち画面は参加者の一覧だけ書き換える（キャラや名前を変えても画面全体が動かないように）
-const lobbyChips=ps=>ps.map(p=>`<span>${avatar(p.av,72)}${esc(p.nick)}</span>`).join('');
+const lobbyChips=ps=>ps.map(p=>`<span data-act="kick" data-k="${esc(p.key)}" class="${kickAsk===p.key?'ask':''}" title="2回押すとこの人を抜かします">${avatar(p.av,72)}${esc(p.nick)}${kickAsk===p.key?'<em>もう一度押すと抜かします</em>':''}</span>`).join('');
 function updLobby(){const n=$('#lbn'),c=$('#lbc');if(role!=='host'||!n||!c){render();return}const ps=present(),h=lobbyChips(ps);n.textContent=ps.length;if(c.innerHTML!==h)c.innerHTML=h}
 let hostBack='home';
 let pm=store.get('bq.pmus',false),celebrated='';
@@ -843,7 +851,9 @@ app.addEventListener('submit',e=>{
  e.preventDefault();
  if(e.target.id==='hostf'){claim(($('#pin')?.value||'').trim(),pendingAct);return}
  const v=$('#nick').value.trim().slice(0,12);if(!v){$('#nick').focus();return}
- nick=v;store.set('bq.nick',v);role='player';joinWrite();render();
+ nick=v;store.set('bq.nick',v);
+ if(S&&S.kick&&uid&&S.kick[uid]){kickMsg='司会によって退場になったため、このゲームには参加できません。';render();return}
+ kickMsg='';role='player';joinWrite();render();
 });
 app.addEventListener('click',e=>{
  const tl=e.target.closest('.tiles .tile');
@@ -862,6 +872,9 @@ app.addEventListener('click',e=>{
  else if(act==='next')next();
  else if(act==='home'){if(role==='host'){clearTM();SOLO=false;role='home';M.stop();musUI()}else{role='home';M.stop();if(db&&uid){const ref=db.ref(R+'/players/'+uid);ref.onDisconnect().cancel();ref.remove().catch(()=>{})}}render()}
  else if(act==='edit'){hostBack='host';role='edit';M.stop();musUI();render()}
+ else if(act==='kick'&&role==='host'&&G.ph==='lobby'){const k=b.dataset.k;if(!k)return;if(kickAsk!==k){kickAsk=k;clearTimeout(window.__ka);window.__ka=setTimeout(()=>{kickAsk='';updLobby()},4000);updLobby();return}
+  const p=present().find(x=>x.key===k);KICK[k]=1;kickAsk='';P.delete(k);send();updLobby();M.slam&&M.slam();
+  const d=document.createElement('div');d.className='kickout';d.textContent=(p?p.nick:'')+' 退場！';document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
  else if(act==='pmus'){pm=!pm;store.set('bq.pmus',pm);if(pm){M.init();if(!M.on)M.toggle();M.loop('lobby')}else M.stop();render()}
  else if(act==='back'){role=hostBack;if(role==='host'){syncPlayers();send();M.init();bgm()}musUI();render()}
  else if(act==='ans'){if(!S||S.ph!=='q'||myAns!=null||pLeft()<=0)return;myAns=i;db.ref(R+'/players/'+uid+'/a').set({q:S.qi,c:i,e:S.ep,at:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});render()}
@@ -924,6 +937,7 @@ function onSt(d){
  const p=S,changed=!p||p.ph!==d.ph||p.qi!==d.qi||p.ep!==d.ep;
  if(d.ph==='q'&&(!p||p.qi!==d.qi||p.ep!==d.ep||p.ph!=='q'))myAns=null;
  S=d;
+ if(role==='player'&&uid&&d.kick&&d.kick[uid]){role='home';M.stop();kickMsg='司会によって退場になりました。';if(db){const ref=db.ref(R+'/players/'+uid);ref.onDisconnect().cancel();ref.remove().catch(()=>{})}render();return}
  if(role==='player'&&changed)render();
 }
 function onPlayers(){
